@@ -96,11 +96,11 @@ for(const width of [1280,390]) for(const factory of ['queue','forge']) test(`min
 }));
 
 for (const factory of ['queue','forge']) {
- const cards=[{id:'a',room:'work',title:'First',about:{name:'Example',url:'https://example.com/'}},{id:'b',room:'work',title:'Second'}];
+ const cards=[{id:'a',room:'work',title:'First',about:{name:'Example',url:'https://example.com/',link:'See the site'}},{id:'b',room:'work',title:'Second'}];
  const selector=factory==='queue'?'.house-bot':'.forge-bot';
  test(`${factory} bubble mouse and keyboard`,async()=>withPage({width:390},async p=>{
   await show(p,{factory,state:{cards},onCard:()=>{}}); const card=p.locator(selector).first(), next=p.locator(selector).nth(1), bubble=p.locator('.about'); await card.waitFor(); if(factory==='forge') await waitForge(p);
-  assert.equal(await card.getAttribute('title'),null); await card.hover(); await bubble.waitFor(); assert.match(await bubble.innerText(),/Example/); assert.equal(await bubble.locator('a').getAttribute('href'),'https://example.com/');
+  assert.equal(await card.getAttribute('title'),null); await card.hover(); await bubble.waitFor(); assert.match(await bubble.innerText(),/Example/); assert.equal(await bubble.locator('a').getAttribute('href'),'https://example.com/');assert.equal(await bubble.locator('a').innerText(),'See the site');
   const geometry=await bubble.evaluate(e=>{const a=e.getBoundingClientRect(),b=e.closest('.hsf').getBoundingClientRect(),l=e.querySelector('a').getBoundingClientRect();return [a.left>=b.left,a.right<=b.right,l.height]});assert.ok(geometry[0]&&geometry[1]&&geometry[2]>=44,JSON.stringify(geometry));
   await bubble.hover(); await p.waitForTimeout(250); assert.equal(await bubble.count(),1);await p.mouse.move(1,1);await bubble.waitFor({state:'detached'});
   await p.keyboard.press('Tab'); if (!await card.evaluate(e=>e===document.activeElement)) await card.focus(); await bubble.waitFor(); await p.keyboard.press('Tab');assert.ok(await bubble.locator('a').evaluate(e=>e===document.activeElement));await p.keyboard.press('Tab');assert.ok(await next.evaluate(e=>e===document.activeElement));await p.keyboard.press('Shift+Tab');assert.ok(await card.evaluate(e=>e===document.activeElement));

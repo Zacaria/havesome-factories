@@ -6,7 +6,7 @@ Decided by Zacaria on 2026-12-23:
 2. Pilotage ships a built copy at a pinned version, so it still installs on its own. A new version of the scenes arrives with a Pilotage update. There is no message between plugins.
 3. All factories live in this repository. Installing external factories is out of scope for now.
 4. A scene is configurable: characters per model, for example, are an option that a factory may or may not support.
-5. The public page receives only random card ids, rooms, times, the slot count, the model family, an anonymous project key and the aura level. Never a title, a project name, a logo, a model version or an exact turn count.
+5. The public page receives only random card ids, rooms, times, the slot count, the model family, an anonymous project key, the aura level and, for a project already published on https://www.havesomecode.io/projets, its public id. Never a title, the name or id of any other project, a logo, a model version or an exact turn count.
 6. On the public page, only Queue is shown, live: the previous Forge was not understandable there.
 7. A card may carry a project name and a link, or the mention « private ». The scene then shows a bubble. The host provides the texts; without them nothing shows.
 8. The Forge is a Neo-Tokyo roof (direction C; black-and-white manga only if C did not work once built, and it does). It never takes more height than Queue at the same width.

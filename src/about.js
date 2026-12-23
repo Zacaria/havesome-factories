@@ -6,7 +6,7 @@ export function aboutOf({about}) {
   if (!about) return null;
   if (about.private) return {private:true};
   const url = webUrl(about.url);
-  return about.name || url ? {name:about.name,url} : null;
+  return about.name || url ? {name:about.name,url,link:about.link} : null;
 }
 
 export function useBubble({house, t, onCard}) {
@@ -69,6 +69,6 @@ export function useBubble({house, t, onCard}) {
     about.name && h('b',{className:'about-name'},about.name),
     about.url && h('a',{ref:link,href:about.url,target:'_blank',rel:'noopener noreferrer',
       onKeyDown:e => { if (e.key !== 'Tab') return; if (e.shiftKey) e.preventDefault(); open.el.focus(); },
-      onBlur:e => { if (e.relatedTarget !== open.el) hide(); }},h('span',null,about.url.replace(/^https?:\/\//i,'').replace(/\/$/,''))));
+      onBlur:e => { if (e.relatedTarget !== open.el) hide(); }},h('span',null,about.link || about.url.replace(/^https?:\/\//i,'').replace(/\/$/,''))));
   return {root, card, bubble};
 }

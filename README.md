@@ -93,7 +93,7 @@ A factory never calls a network and knows nothing about a Kanban board or Hermes
 | `activity` | no | At work: `write`, `run`, `read`, `browse`, `delegate`, `think` or `idle`. Fallback: `think` |
 | `stale` | no | At work, without news: the character stops |
 | `status` | no | Your own words for the card's situation (« blocked since 14:05 »). Fallback: the label of its room |
-| `about` | no | `{ name, url }` opens a bubble with the project's name and a link; `{ private: true }` a bubble with a padlock. Nothing without it |
+| `about` | no | `{ name, url, link }` opens a bubble with the project's name and a link; `link` is the text of the link, the address without it. `{ private: true }` opens a bubble with a padlock. Nothing without it |
 | `model` | no | `haiku`, `sonnet`, `opus`, `gpt` or `other`. The Forge's hero: courier on skates, swordsman, floating medium, mecha, and a monk for `other`, anything else or nothing |
 | `aura` | no | `0` to `3`: under 20 turns, 20+, 50+, 100+. The Forge's flames: none, yellow sparks, orange flames, red flames with lightning. Fallback: `0` |
 
@@ -127,7 +127,7 @@ The factory remembers which card sits where, so an enlarged copy shows the same 
 A host pins one exact version and its fingerprint, and ships that file. Nothing is downloaded at run time.
 
 ```sh
-curl -fLO https://github.com/Zacaria/havesome-factories/releases/download/v0.2.0/havesome-factories.js
+curl -fLO https://github.com/Zacaria/havesome-factories/releases/download/v0.3.0/havesome-factories.js
 sha256sum havesome-factories.js   # compare with SHA256SUMS in the same release
 ```
 
