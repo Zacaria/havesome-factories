@@ -220,6 +220,7 @@ export const css = `
 .hsf .about{position:absolute;z-index:20;display:grid;max-width:min(260px,calc(100% - 8px));padding:8px 12px;border:1px solid var(--line-strong);border-radius:var(--r-control);background:var(--bg);color:var(--ink);font-size:14px;box-shadow:0 8px 22px color-mix(in srgb,black 30%,transparent)}
 .hsf .about-name{display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
 .hsf .about svg{flex:none}
-.hsf .about a{display:flex;align-items:center;min-height:44px;margin-bottom:-8px;color:inherit;text-decoration:underline;text-underline-offset:3px}
-.hsf .about a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hsf .about a{display:flex;align-items:center;gap:8px;min-height:44px;color:inherit;text-decoration:none}
+.hsf .about a:last-child{margin-bottom:-8px}
+.hsf .about a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
 `;

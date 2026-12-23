@@ -15,14 +15,16 @@ const projects = {
   light:{name:'Lighthouse', colour:'#f0a02c', logo:logo(12,24,'<path d="M4 8h4l2 16H2z" fill="#d8342a"/><path d="M3.4 13h5.2l.5 4H2.9z" fill="#fff"/><path d="M3 3h6v5H3z" fill="#222"/><path d="M4 0h4v3H4z" fill="#d8342a"/>')},
   tide:{name:'Tide Tables', colour:'#b07cff', logo:logo(32,14,'<g fill="none" stroke="#2a1c66" stroke-width="4"><path d="M0 5q4-6 8 0t8 0 8 0 8 0"/><path d="M0 11q4-6 8 0t8 0 8 0 8 0"/></g>')}
 };
+const source = {kind:'github',url:'https://github.com/Zacaria/havesome-factories',label:'Source code'};
+const about = {shop:{name:'Corner Shop',links:[{kind:'site',url:'https://example.com/corner-shop',label:'Visit the shop'},source]},bus:{name:'Night Bus',links:[{kind:'site',url:'https://example.com/night-bus'}]},garden:{name:'Paper Garden',links:[source]},light:{private:true}};
 const cards = {
-  a:{id:'a',title:'Write the welcome note',project:'shop',activity:'write',about:{name:'Corner Shop',url:'https://example.com/corner-shop'}},
-  b:{id:'b',title:'Check the evening route',project:'bus',activity:'browse',about:{name:'Night Bus',url:'https://example.com/night-bus'}},
+  a:{id:'a',title:'Write the welcome note',project:'shop',activity:'write'},
+  b:{id:'b',title:'Check the evening route',project:'bus',activity:'browse'},
   c:{id:'c',title:'Choose the paper stock',project:'garden',activity:'think'},
   d:{id:'d',title:'Review the signal plan',project:'light',activity:'read'},
   e:{id:'e',title:'Prepare the tide chart',project:'tide',activity:'run'},
   f:{id:'f',title:'Organise the shelves',project:'shop',activity:'delegate'},
-  g:{id:'g',title:'Confirm the launch date',project:'bus',activity:'think',about:{private:true}},
+  g:{id:'g',title:'Confirm the launch date',project:'bus',activity:'think'},
   h:{id:'h',title:'Sketch a garden map',project:'garden',activity:'write'},
   i:{id:'i',title:'Gather reference photos',project:'light',activity:'browse'},
   j:{id:'j',title:'Set the next review',project:'tide',activity:'idle'},
@@ -52,7 +54,7 @@ function makeState(step, {min,crowd}) {
   const scene = scenes[step % scenes.length];
   const list = crowd ? crowdAt(step) : ['work','ready','mine','blocked','scheduled'].flatMap(room => [...(scene[room] || '')].map(id => ({...cards[id],room})));
   const done = crowd ? [ring[(step + 23) % 24].id] : [...(scene.done || '')];
-  return min ? {cards:list.map(({id,room}) => ({id,room})),done} : {cards:list,done,projects,delivered:12 + step,...(crowd ? {slots:16} : {slots:8,closedSlots:2,later:3})};
+  return min ? {cards:list.map(({id,room}) => ({id,room})),done} : {cards:list.map(card => ({...card,...(about[card.project] ? {about:about[card.project]} : {})})),done,projects,delivered:12 + step,...(crowd ? {slots:16} : {slots:8,closedSlots:2,later:3})};
 }
 function readLocation() {
   const params = new URLSearchParams(location.search);

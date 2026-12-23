@@ -10,6 +10,9 @@ test('the demo shows every factory, with and without the optional fields, at 128
     for (const width of [1280,390]) {
       const p = await browser.newPage({viewport:{width,height:900}}); p.on('pageerror',e => errors.push(String(e)));
       await p.goto(url); await p.locator('.house-plan').waitFor(); await p.evaluate(() => window.demo.pause());
+      for(const [name,labels] of [['Corner Shop',['Visit the shop','Source code']],['Night Bus',['example.com/night-bus']],['Paper Garden',['Source code']],['Private',[]]]) {
+        const target=p.locator('button.house-bot[aria-label*="'+name+'"]').first();await target.hover();const bubble=p.locator('.about');await bubble.waitFor();assert.deepEqual(await bubble.locator('a').allTextContents(),labels);if(name==='Private')assert.match(await bubble.innerText(),/Private/);await p.mouse.move(0,0);await bubble.waitFor({state:'detached'});
+      }
       for (const factory of ['queue','forge','workshop']) for (const fields of ['All fields','Only id and room']) {
         await p.locator('#factory').selectOption(factory); await p.getByRole('button',{name:fields}).click();
         const min = fields !== 'All fields', bots = p.locator('.house-bot.is-work, .forge-bot.is-work');
@@ -24,7 +27,7 @@ test('the demo shows every factory, with and without the optional fields, at 128
       for (let i = 0; i < 6; i++) await p.goBack();
       await p.locator('.house').waitFor(); await p.close();
     }
-    const crowd = await browser.newPage({viewport:{width:390,height:900},deviceScaleFactor:2}); await crowd.goto(url+'/?factory=forge&team=big'); await crowd.locator('.forge-bot.is-work').first().waitFor(); assert.equal(await crowd.locator('.forge-bot.is-work').count(),16); await crowd.close();
+    const crowd = await browser.newPage({viewport:{width:390,height:900},deviceScaleFactor:2}); await crowd.goto(url+'/?factory=forge&team=big'); await crowd.locator('.forge-bot.is-work').first().waitFor(); assert.equal(await crowd.locator('.forge-bot.is-work').count(),16); for(const name of ['Corner Shop','Night Bus','Paper Garden','Private']) assert.ok(await crowd.locator('.forge-bot[aria-label*="'+name+'"]').count(),name); await crowd.close();
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); server.close(); }
 });

@@ -97,12 +97,12 @@ A factory never calls a network and knows nothing about a Kanban board or Hermes
 | `activity` | no | At work: `write`, `run`, `read`, `browse`, `delegate`, `think` or `idle`. Fallback: `think` |
 | `stale` | no | At work, without news: the character stops |
 | `status` | no | Your own words for the card's situation (« blocked since 14:05 »). Fallback: the label of its room |
-| `about` | no | `{ name, url, link }` opens a bubble with the project's name and a link; `link` is the text of the link, the address without it. `{ private: true }` opens a bubble with a padlock. Nothing without it |
+| `about` | no | `{ name, links: [{ kind, url, label }] }` opens a bubble with the project's name, then one line per public link, with a globe or the GitHub mark (`kind`: `site` or `github`); without `label`, the address is shown. Only HTTP(S) links are used. `{ private: true }` opens a bubble with a padlock. Nothing without it |
 | `model` | no | `haiku`, `sonnet`, `opus`, `gpt` or `other`. The Forge's hero: courier on skates, swordsman, floating medium, mecha, and a monk for `other`, anything else or nothing. The Workshop's robot: drone, two legs, tracks, jointed arm, and a small robot for the rest |
 | `turns` | no | How many turns the card took. The Workshop piles up its screens with it, without writing the number. Fallback: the pile follows `aura` |
 | `aura` | no | `0` to `3`: under 20 turns, 20+, 50+, 100+. The Forge's flames: none, yellow sparks, orange flames, red flames with lightning. The Workshop's screens when `turns` is missing: 1, 2, 3, 3 in red. Fallback: `0` |
 
-The bubble opens on hover (it closes when the mouse leaves), on keyboard focus (Tab then reaches the link, Escape closes) and on touch. On touch, when `onCard` is also set, the first press opens the bubble and the second one the card.
+The bubble opens on hover (it closes when the mouse leaves), on keyboard focus (Tab goes through the links one after another then returns to the robot, Escape closes) and on touch. On touch, when `onCard` is also set, the first press opens the bubble and the second one the card.
 
 ### Labels
 
