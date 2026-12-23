@@ -1,0 +1,20 @@
+{
+  "name": "havesome-factories",
+  "version": "0.1.0",
+  "description": "Animated scenes that show agents at work",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "demo": "node build.mjs && node demo/serve.mjs",
+    "test": "node build.mjs && node --test tests/*.test.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.1",
+    "preact": "^11.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}
