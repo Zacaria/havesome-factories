@@ -11,7 +11,7 @@ Decided by Zacaria on 2026-12-23:
 7. A card may carry a project name and a link, or the mention « private ». The scene then shows a bubble. The host provides the texts; without them nothing shows.
 8. The Forge is a Neo-Tokyo roof (direction C; black-and-white manga only if C did not work once built, and it does). It never takes more height than Queue at the same width.
 9. At first glance, without explanation, one must see who works, on which project, what waits and what is blocked. An effect that hurts this goes away.
-10. The Forge is worked on here until Zacaria likes it. Pilotage only takes it then, and stays on 0.1.0 until that day.
+10. The Forge was worked on here until Zacaria liked it. He did on 2026-12-23, so Pilotage takes it from 0.2.0.
 
 Choices made while building, open to change:
 

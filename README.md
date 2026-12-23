@@ -127,11 +127,9 @@ The factory remembers which card sits where, so an enlarged copy shows the same 
 A host pins one exact version and its fingerprint, and ships that file. Nothing is downloaded at run time.
 
 ```sh
-curl -fLO https://github.com/Zacaria/havesome-factories/releases/download/v0.1.0/havesome-factories.js
+curl -fLO https://github.com/Zacaria/havesome-factories/releases/download/v0.2.0/havesome-factories.js
 sha256sum havesome-factories.js   # compare with SHA256SUMS in the same release
 ```
-
-`0.1.0` still has the previous Forge. The Neo-Tokyo roof is in [`0.2.0-beta.1`](https://github.com/Zacaria/havesome-factories/releases/tag/v0.2.0-beta.1).
 
 To update, change the number and the fingerprint, then ship your host. Patch: a fix. Minor: a new factory, field or label; until 1.0 it may also change the contract, and the release notes say so.
 

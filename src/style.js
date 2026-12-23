@@ -98,7 +98,7 @@ export const css = `
 .hsf .forge-stage{position:relative;margin:0 auto;overflow:hidden;border-radius:var(--r-control);background:#151229;color:#f4f2ff}
 .hsf .forge-stage canvas{display:block;width:100%;height:100%}
 .hsf .forge.big .forge-stage canvas{image-rendering:pixelated}
-.hsf .forge-label{position:absolute;z-index:3;display:flex;align-items:center;gap:5px;padding:0 5px;border-radius:var(--r-chip);background:rgb(11 9 24/.86);font-size:12px;line-height:18px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;pointer-events:none}
+.hsf .forge-label{position:absolute;z-index:4;display:flex;align-items:center;gap:5px;padding:0 5px;border-radius:var(--r-chip);background:rgb(11 9 24/.86);font-size:12px;line-height:18px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;pointer-events:none}
 .hsf .forge-label>span{overflow:hidden;text-overflow:ellipsis}
 .hsf .forge-label b{pointer-events:auto}
 .hsf .forge-label.calls{background:#ffc53d;color:#140f22}
