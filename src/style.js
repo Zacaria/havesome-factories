@@ -110,7 +110,7 @@ export const css = `
 .hsf .forge-stage .forge-bot:is(button,span){position:absolute;z-index:2;box-sizing:border-box;min-width:0 !important;min-height:0 !important;margin:0;padding:0;border:0;border-radius:var(--r-chip);background:transparent;box-shadow:none;transform:translate(-50%,-100%);cursor:pointer}
 .hsf .forge-stage span.forge-bot{cursor:default}
 .hsf .forge-stage :is(.forge-bot,.forge-logo):not([style*=left]){visibility:hidden}
-.hsf .forge-stage button.forge-bot:hover,.hsf .forge-stage button.forge-bot:focus-visible{z-index:4;background:rgb(255 255 255/.12)}
+.hsf .forge-stage button.forge-bot:hover,.hsf .forge-stage button.forge-bot:focus-visible{background:rgb(255 255 255/.12)}
 .hsf .forge-stage button:focus-visible{outline:2px solid white;outline-offset:0}
 .hsf .forge-stage .forge-bot:is(button,span).closes{outline:1px dashed #ffc53d;outline-offset:-1px}
 .hsf .forge-logos{display:contents}
