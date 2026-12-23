@@ -51,7 +51,7 @@ A factory never calls a network and knows nothing about a Kanban board or Hermes
 |---|---|---|
 | `queue` | A house seen from above: robots wait outside, work at a desk, then leave with a parcel | `title`, `project`, `activity`, `about` |
 | `forge` | A night roof in Neo-Tokyo: each card is a hero in its project's colour, and the hero depends on the model. At work it fights a drone, waiting on you it calls with « ! », blocked it stands behind red bars | `title`, `project`, `activity`, `about`, `model`, `aura` |
-| `workshop` (beta) | The Queue's rooms with a robot per model, its project's logo on the chest. Its pile of screens shows what it does and grows with its turns: 1, 2 from 20 turns, 3 from 50, red from 100 | `title`, `project`, `activity`, `about`, `model`, `turns`, `aura` |
+| `workshop` (beta) | The Queue's rooms with a robot per model, its project's logo on the chest. Its pile of screens shows what it does and grows with its turns: 1, 2 from 20 turns, 3 from 50, red from 100. It writes neither the model nor the turn count: your `onCard` can show them | `title`, `project`, `activity`, `about`, `model`, `turns`, `aura` |
 
 <img src="docs/img/queue.gif" alt="Queue: a delivered card leaves with its parcel while another one starts" width="100%">
 
@@ -99,7 +99,7 @@ A factory never calls a network and knows nothing about a Kanban board or Hermes
 | `status` | no | Your own words for the card's situation (« blocked since 14:05 »). Fallback: the label of its room |
 | `about` | no | `{ name, url, link }` opens a bubble with the project's name and a link; `link` is the text of the link, the address without it. `{ private: true }` opens a bubble with a padlock. Nothing without it |
 | `model` | no | `haiku`, `sonnet`, `opus`, `gpt` or `other`. The Forge's hero: courier on skates, swordsman, floating medium, mecha, and a monk for `other`, anything else or nothing. The Workshop's robot: drone, two legs, tracks, jointed arm, and a small robot for the rest |
-| `turns` | no | How many turns the card took. The Workshop writes the number under the robot and piles up its screens. Fallback: no number, and the pile follows `aura` |
+| `turns` | no | How many turns the card took. The Workshop piles up its screens with it, without writing the number. Fallback: the pile follows `aura` |
 | `aura` | no | `0` to `3`: under 20 turns, 20+, 50+, 100+. The Forge's flames: none, yellow sparks, orange flames, red flames with lightning. The Workshop's screens when `turns` is missing: 1, 2, 3, 3 in red. Fallback: `0` |
 
 The bubble opens on hover (it closes when the mouse leaves), on keyboard focus (Tab then reaches the link, Escape closes) and on touch. On touch, when `onCard` is also set, the first press opens the bubble and the second one the card.
@@ -118,8 +118,7 @@ Every label has an English fallback. `{count}` and `{slots}` are replaced.
 | `blocked` | Other blocked · {count} | `allProjects` | Show every project |
 | `exit` | Exit | `failed` | This scene could not load: the queue is shown instead. |
 | `statusReady`, `statusScheduled`, `statusWork`, `statusMine`, `statusBlocked` | ready, scheduled, at work, waiting on you, blocked | `retry` | Retry |
-| `delivered` | Done | `turns` | {count} turns |
-| `free` | free | `otherModel` | Other |
+| `delivered` | Done | `free` | free |
 
 ### Colours
 

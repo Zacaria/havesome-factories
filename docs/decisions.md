@@ -13,10 +13,11 @@ Decided by Zacaria on 2026-12-23:
 9. At first glance, without explanation, one must see who works, on which project, what waits and what is blocked. An effect that hurts this goes away.
 10. The Forge was worked on here until Zacaria liked it. He did on 2026-12-23, so Pilotage takes it from 0.2.0.
 11. A third scene, the Workshop, follows mock-up B (« Go pour la B »): the Queue's look, one silhouette per model, any logo on the chest, screens that pile up at 20 and 50 turns and turn red at 100. It stays a beta, and out of Pilotage, until he approves the demo.
+12. The Workshop writes neither the model name nor the turn count, neither under a robot nor in its tooltip. The robot's shape and the pile of screens give a rough idea; the host shows the detail, from `onCard`, in its own pop-up (Pilotage: the card pop-up, as in its Kanban).
 
 Choices made while building, open to change:
 
-12. A model always gives the same hero in the Forge; an unknown one gives the monk. The project colours the clothes, and the flames keep their own colours, never the project's.
-13. Line stays in Pilotage: it is a row of squares without animation, and Pilotage falls back to it when a scene fails.
-14. The Workshop is called `workshop`. It takes an exact number of `turns` when the host has one, otherwise the `aura` level, so the public page can use it without giving a turn count.
-15. On a phone, the Workshop's rooms are one robot high under their title, so no robot reaches it. Cards without room are behind « +N ».
+13. A model always gives the same hero in the Forge; an unknown one gives the monk. The project colours the clothes, and the flames keep their own colours, never the project's.
+14. Line stays in Pilotage: it is a row of squares without animation, and Pilotage falls back to it when a scene fails.
+15. The Workshop is called `workshop`. It takes an exact number of `turns` when the host has one, otherwise the `aura` level, so the public page can use it without giving a turn count.
+16. On a phone, the Workshop's rooms are one robot high under their title, so no robot reaches it. Cards without room are behind « +N ».

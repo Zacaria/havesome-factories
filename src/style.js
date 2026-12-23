@@ -155,11 +155,8 @@ export const css = `
 .hsf .shop-name{position:absolute;z-index:6;transform:translateX(-50%);overflow:hidden;padding:0 1px;background:var(--floor);color:var(--ink);font-size:11.5px;font-weight:700;letter-spacing:-.02em;line-height:12px;white-space:nowrap;text-align:center;text-overflow:ellipsis;pointer-events:none}
 .hsf .shop.tight .shop-name{font-size:11px;line-height:11px}
 .hsf .shop.big .shop-name{font-size:13px;line-height:16px}
-.hsf .shop-name b{display:flex;justify-content:center;gap:.3em}
-.hsf .shop-name i{overflow:hidden;font-style:normal;text-overflow:ellipsis}
 .hsf .shop-name span{display:block;overflow:hidden;font-size:12px;font-weight:400;text-overflow:ellipsis}
 .hsf .shop-name.free{color:var(--muted);font-weight:500}
-.hsf .shop-name.hot{color:var(--red)}
 .hsf .shop .bot-sign{left:3px;right:auto;top:0}
 .hsf .shop .bot-sign.mine{background:color-mix(in srgb,var(--yellow) 40%,#ffc53d);border-color:#0b0e13;color:#0b0e13}
 .hsf .shop .moving .w-bar{display:none}

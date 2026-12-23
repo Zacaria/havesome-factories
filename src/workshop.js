@@ -9,11 +9,10 @@ import { auraOf, heroOf } from './forge-art.js';
 import { workshopLayout } from './workshop-layout.js';
 import { Robot } from './workshop-art.js';
 
-const NAMES = {haiku:'Haiku',sonnet:'Sonnet',opus:'Opus',gpt:'GPT'}, SHOWN = ['ready','mine','blocked','scheduled'];
+const SHOWN = ['ready','mine','blocked','scheduled'];
 const turnsOf = ({turns}) => Number.isFinite(turns) && turns >= 0 ? Math.floor(turns) : null;
 // 0 to 3: under 20 turns, 20+, 50+, 100+.
 export const levelOf = item => { const turns = turnsOf(item); return turns == null ? auraOf(item) : turns < 20 ? 0 : turns < 50 ? 1 : turns < 100 ? 2 : 3; };
-const modelOf = (item, t) => item.model ? NAMES[item.model] || t('otherModel') : '';
 
 function Plan({layout, work, seats, max, closing, wait, stuck}) {
   const {width:W,height:H,rooms,belt,desks,scale:s,wide,screen} = layout, id = 'shop' + W, out = [];
@@ -46,12 +45,9 @@ function Plan({layout, work, seats, max, closing, wait, stuck}) {
 }
 const colourOf = item => item.colour || logoPattern(item.project_slug || item.id).color;
 const drawing = item => h(Robot,{item,model:heroOf(item),colour:colourOf(item)});
-function Bot({item, kind, at, size, tall, big, card, t, delay, closes}) {
+function Bot({item, kind, at, size, tall, big, card, delay, closes}) {
   const [tag,props] = card(item,kind,closes), act = kind === 'work' ? item.stale ? 'idle' : item.activity || 'think' : '';
-  // What the pile of screens stands for is also said in words.
-  const turns = turnsOf(item), more = [modelOf(item,t),turns != null && t('turns',{count:turns})].filter(Boolean).map(text => ' · ' + text).join('');
-  const said = Object.fromEntries(['title','aria-label'].filter(name => props[name]).map(name => [name,props[name] + more]));
-  return h(tag,{...props,...said,className:'house-bot shop-bot is-' + kind + (act ? ' act-' + act : '') + (item.stale ? ' stale' : ''),'data-key':houseKey(item),'data-robot':heroOf(item),
+  return h(tag,{...props,className:'house-bot shop-bot is-' + kind + (act ? ' act-' + act : '') + (item.stale ? ' stale' : ''),'data-key':houseKey(item),'data-robot':heroOf(item),
     style:{left:at.x,top:at.y,width:size,height:tall,'--delay':-delay + 's'}},
     drawing(item),
     kind === 'mine' ? h('i',{className:'bot-sign mine'},'!') : kind === 'scheduled' ? h('i',{className:'bot-sign z'},'z') : item.stale ? h('i',{className:'bot-sign mine'},'?') : null,
@@ -67,12 +63,10 @@ export function Workshop({house, desks, delivered, t, card, big, onMore}) {
   }));
   const [leaving,drop] = useMoves({root,house,placed,layout,width}), r = layout.rooms, exit = {x:r.exit.x + r.exit.w / 2,y:layout.belt ? layout.belt.y : r.exit.y + 30};
   const room = (kind, r, ...text) => h('span',{key:'l' + kind,className:'house-label label-' + kind,style:{left:r.x + 6,top:r.y + (big ? 6 : 1),maxWidth:r.w - 8}},...text);
-  // Too narrow for both, the model is cut or gone, never the number of turns.
-  const name = item => { const turns = turnsOf(item), model = modelOf(item,t); return (model || turns != null) && h('b',null,(layout.cell >= 56 || turns == null) && model && h('i',null,model),turns); };
   const label = (d, i) => {
-    const at = seats.indexOf(i), item = house.work[at], text = item ? name(item) : i < max && t('free');
-    if (!layout.named || !text && !(big && item && item.project)) return null;
-    return h('span',{key:'n' + i,'aria-hidden':true,className:'shop-name' + (item ? levelOf(item) === 3 ? ' hot' : '' : ' free'),style:{left:d.mid,top:d.name,maxWidth:layout.cell}},text,big && item && h('span',null,closing.has(houseKey(item)) ? t('closes') : item.project));
+    const at = seats.indexOf(i), item = house.work[at], text = item ? big && (closing.has(houseKey(item)) ? t('closes') : item.project) : i < max && t('free');
+    if (!layout.named || !text) return null;
+    return h('span',{key:'n' + i,'aria-hidden':true,className:'shop-name' + (item ? '' : ' free'),style:{left:d.mid,top:d.name,maxWidth:layout.cell}},item ? h('span',null,text) : text);
   };
   const chips = SHOWN.map(kind => { const p = layout.places[kind], extra = counts[kind] - p.shown; if (extra <= 0) return null; const at = p.at(p.shown); return h(onMore ? 'button' : 'span',{key:'m' + kind,...moreProps(t,extra,onMore),className:'house-more',style:{left:at.x,top:at.y,width:44,height:44}},'+' + extra); });
   return h('div',{ref:root,className:'house shop' + (big ? ' big' : '') + (layout.vertical ? ' tight' : ''),style:{height:layout.height}},width > 0 && [
@@ -84,7 +78,7 @@ export function Workshop({house, desks, delivered, t, card, big, onMore}) {
     room('blocked',r.blocked,t('blocked',{count:counts.blocked})),
     room('exit',r.exit,t(delivered == null ? 'exit' : 'delivered'),delivered != null && h('b',null,delivered)),
     ...layout.desks.map(label),
-    ...Array.from(placed,([key,p]) => h(Bot,{key,...p,big,card,t,closes:closing.has(key),delay:(Array.from(key).reduce((n,c) => n + c.charCodeAt(0),0) % 23) / 10})),
+    ...Array.from(placed,([key,p]) => h(Bot,{key,...p,big,card,closes:closing.has(key),delay:(Array.from(key).reduce((n,c) => n + c.charCodeAt(0),0) % 23) / 10})),
     ...leaving.map(g => h(HouseLeaver,{key:'gone' + g.key,gone:g,layout,exitAt:exit,art:drawing(g.item),done:() => drop(g.key)})),
     ...chips]);
 }
