@@ -38,7 +38,7 @@ function forgeLayout(house, desks, {width, big = false, tall = 0}) {
   const z = big && width >= 1120 ? 2 : 1, W = Math.max(300,Math.floor(width / z)), counts = Object.fromEntries(SIDES.map(kind => [kind,house[kind].length]));
   const total = Math.max(1,desks.drawn || 0,desks.open || 0,house.work.length), base = houseLayout({width:W,max:total,counts});
   const vertical = big ? W < 520 : base.vertical, half = Math.floor(W / 2), out = vertical ? 28 : 52;
-  const yard = vertical ? half : Math.round(Math.min(210,Math.max(108,W * .17))), wait = vertical ? W - half : Math.round(Math.min(230,Math.max(108,W * .19)));
+  const yard = vertical ? half : Math.round(Math.min(210,Math.max(132,W * .17))), wait = vertical ? W - half : Math.round(Math.min(230,Math.max(162,W * .19)));
   const officeW = vertical ? W : W - yard - wait - out, minRow = big ? 78 : vertical ? 46 : 60, minPitch = big ? 62 : 54;
   const per = w => Math.max(1,Math.floor((w - 6) / (big ? 50 : 44))), needs = (kind,w) => LABEL + 16 + Math.ceil(Math.max(1,counts[kind]) / per(w)) * 78 + 4;
   const workNeeds = w => LABEL + Math.ceil(total / Math.floor((w - 8) / minPitch)) * minRow + 6;

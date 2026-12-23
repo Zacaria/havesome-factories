@@ -74,6 +74,11 @@ for(const width of [1280,390]) test(`forge movement preserves stations, enters, 
  assert.equal(after.w0,undefined); assert.deepEqual(after.w1,before.w1); assert.ok(await p.locator('.forge-bot.is-work').count()===7); assert.ok(dist(after.m0,before.m0)>50);
 }));
 
+test('forge zone titles keep their count with twelve cards, on a narrow desktop too',async()=>withPage({width:700},async p=>{
+ const cards=['mine','blocked','ready','scheduled'].flatMap(room=>Array.from({length:12},(_,i)=>({id:room+i,room})));
+ await show(p,{factory:'forge',state:{slots:12,cards},onCard:()=>{}}); await waitForge(p); assert.ok(await p.locator('.label-exit').innerText().then(x=>x.includes('→')),'side by side');
+ assert.deepEqual(await p.locator('.forge-label>span').evaluateAll(all=>all.filter(e=>e.scrollWidth>e.clientWidth).map(e=>e.textContent)),[]);
+}));
 test('forge closed stations and closing workers',async()=>withPage({},async p=>{
  const s=fixture();s.slots=5;s.closedSlots=11;await show(p,{factory:'forge',state:s,onCard:()=>{}});await p.locator('.forge-stage').waitFor();assert.equal(await p.locator('.forge-off').count(),9);assert.equal(await p.locator('.forge-bot.closes[aria-label*="closes after this card"]').count(),2);
 }));
