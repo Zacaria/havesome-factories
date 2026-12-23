@@ -51,7 +51,7 @@ A factory never calls a network and knows nothing about a Kanban board or Hermes
 |---|---|---|
 | `queue` | A house seen from above: robots wait outside, work at a desk, then leave with a parcel | `title`, `project`, `activity`, `about` |
 | `forge` | A night roof in Neo-Tokyo: each card is a hero in its project's colour, and the hero depends on the model. At work it fights a drone, waiting on you it calls with « ! », blocked it stands behind red bars | `title`, `project`, `activity`, `about`, `model`, `aura` |
-| `workshop` (beta) | The Queue's rooms with a robot per model, its project's logo on the chest. Its pile of screens shows what it does and grows with its turns: 1, 2 from 20 turns, 3 from 50, red from 100. It writes neither the model nor the turn count: your `onCard` can show them | `title`, `project`, `activity`, `about`, `model`, `turns`, `aura` |
+| `workshop` | The Queue's rooms with a robot per model, its project's logo on the chest. Its pile of screens shows what it does and grows with its turns: 1, 2 from 20 turns, 3 from 50, red from 100. It writes neither the model nor the turn count: your `onCard` can show them | `title`, `project`, `activity`, `about`, `model`, `turns`, `aura` |
 
 <img src="docs/img/queue.gif" alt="Queue: a delivered card leaves with its parcel while another one starts" width="100%">
 
@@ -135,7 +135,7 @@ The factory remembers which card sits where, so an enlarged copy shows the same 
 A host pins one exact version and its fingerprint, and ships that file. Nothing is downloaded at run time.
 
 ```sh
-curl -fLO https://github.com/Zacaria/havesome-factories/releases/download/v0.3.0/havesome-factories.js
+curl -fLO https://github.com/Zacaria/havesome-factories/releases/download/v0.4.0/havesome-factories.js
 sha256sum havesome-factories.js   # compare with SHA256SUMS in the same release
 ```
 
