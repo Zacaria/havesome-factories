@@ -51,12 +51,15 @@ A factory never calls a network and knows nothing about a Kanban board or Hermes
 |---|---|---|
 | `queue` | A house seen from above: robots wait outside, work at a desk, then leave with a parcel | `title`, `project`, `activity`, `about` |
 | `forge` | A night roof in Neo-Tokyo: each card is a hero in its project's colour, and the hero depends on the model. At work it fights a drone, waiting on you it calls with « ! », blocked it stands behind red bars | `title`, `project`, `activity`, `about`, `model`, `aura` |
+| `workshop` (beta) | The Queue's rooms with a robot per model, its project's logo on the chest. Its pile of screens shows what it does and grows with its turns: 1, 2 from 20 turns, 3 from 50, red from 100 | `title`, `project`, `activity`, `about`, `model`, `turns`, `aura` |
 
 <img src="docs/img/queue.gif" alt="Queue: a delivered card leaves with its parcel while another one starts" width="100%">
 
 <img src="docs/img/forge.png" alt="Forge: heroes fighting drones on a night roof, each in its project's colour, with the cards that wait and the blocked ones on the right" width="100%">
 
-<sub>Demo data. Both play in the [live demo](https://zacaria.github.io/havesome-factories/), published from `main`.</sub>
+<img src="docs/img/workshop.png" alt="Workshop: robots of five shapes at their desks, each with its project's logo on the chest and one to three screens" width="100%">
+
+<sub>Demo data. All three play in the [live demo](https://zacaria.github.io/havesome-factories/), published from `main`.</sub>
 
 ## Contract
 
@@ -64,7 +67,7 @@ A factory never calls a network and knows nothing about a Kanban board or Hermes
 
 | Prop | Required | Meaning |
 |---|---|---|
-| `factory` | no | `queue` or `forge`. Unknown or missing: `queue` |
+| `factory` | no | `queue`, `forge` or `workshop`. Unknown or missing: `queue` |
 | `state` | no | See below. Missing: an empty factory with its free stations |
 | `labels` | no | Texts to replace, see below |
 | `options` | no | `{ project: false }` ignores a field the factory declares in its `options`, as if no card had it |
@@ -81,6 +84,7 @@ A factory never calls a network and knows nothing about a Kanban board or Hermes
 | `closedSlots` | no | Extra stations drawn closed. Fallback: none |
 | `cards` | no | The cards, in order. Fallback: none |
 | `done` | no | Ids delivered since the previous state: they leave with a parcel. A card that disappears without being here simply leaves |
+| `delivered` | no | How many cards were delivered, shown at the Workshop's exit. Nothing without it |
 | `later` | no | Scheduled cards you did not list: shown as « +N » |
 | `projects` | no | By project key: `{ name, logo, colour }`, all optional. `logo` is an image URL (use a `data:` URL to load nothing), `colour` a plain CSS colour such as `#e8565c` |
 
@@ -94,8 +98,9 @@ A factory never calls a network and knows nothing about a Kanban board or Hermes
 | `stale` | no | At work, without news: the character stops |
 | `status` | no | Your own words for the card's situation (« blocked since 14:05 »). Fallback: the label of its room |
 | `about` | no | `{ name, url, link }` opens a bubble with the project's name and a link; `link` is the text of the link, the address without it. `{ private: true }` opens a bubble with a padlock. Nothing without it |
-| `model` | no | `haiku`, `sonnet`, `opus`, `gpt` or `other`. The Forge's hero: courier on skates, swordsman, floating medium, mecha, and a monk for `other`, anything else or nothing |
-| `aura` | no | `0` to `3`: under 20 turns, 20+, 50+, 100+. The Forge's flames: none, yellow sparks, orange flames, red flames with lightning. Fallback: `0` |
+| `model` | no | `haiku`, `sonnet`, `opus`, `gpt` or `other`. The Forge's hero: courier on skates, swordsman, floating medium, mecha, and a monk for `other`, anything else or nothing. The Workshop's robot: drone, two legs, tracks, jointed arm, and a small robot for the rest |
+| `turns` | no | How many turns the card took. The Workshop writes the number under the robot and piles up its screens. Fallback: no number, and the pile follows `aura` |
+| `aura` | no | `0` to `3`: under 20 turns, 20+, 50+, 100+. The Forge's flames: none, yellow sparks, orange flames, red flames with lightning. The Workshop's screens when `turns` is missing: 1, 2, 3, 3 in red. Fallback: `0` |
 
 The bubble opens on hover (it closes when the mouse leaves), on keyboard focus (Tab then reaches the link, Escape closes) and on touch. On touch, when `onCard` is also set, the first press opens the bubble and the second one the card.
 
@@ -113,10 +118,14 @@ Every label has an English fallback. `{count}` and `{slots}` are replaced.
 | `blocked` | Other blocked · {count} | `allProjects` | Show every project |
 | `exit` | Exit | `failed` | This scene could not load: the queue is shown instead. |
 | `statusReady`, `statusScheduled`, `statusWork`, `statusMine`, `statusBlocked` | ready, scheduled, at work, waiting on you, blocked | `retry` | Retry |
+| `delivered` | Done | `turns` | {count} turns |
+| `free` | free | `otherModel` | Other |
 
 ### Colours
 
-Set these CSS variables on a parent; each has a fallback that follows the page's light or dark `color-scheme`: `--factory-ink`, `--factory-muted`, `--factory-bg`, `--factory-panel`, `--factory-line`, `--factory-line-strong`, `--factory-accent`, `--factory-ok`, `--factory-yellow`, `--factory-green`, `--factory-blue`, `--factory-purple`, `--factory-radius-chip`, `--factory-radius-control`, `--factory-font`, `--factory-mono`.
+Set these CSS variables on a parent; each has a fallback that follows the page's light or dark `color-scheme`: `--factory-ink`, `--factory-muted`, `--factory-bg`, `--factory-panel`, `--factory-line`, `--factory-line-strong`, `--factory-accent`, `--factory-ok`, `--factory-yellow`, `--factory-green`, `--factory-blue`, `--factory-purple`, `--factory-red`, `--factory-radius-chip`, `--factory-radius-control`, `--factory-font`, `--factory-mono`.
+
+A logo may have any shape: the Workshop shows it whole on a square, dark or light depending on which one its edge shows on. An image from another site that does not allow reading (CORS) gets a grey square.
 
 The scenes keep moving under « Reduce motion », slowly and without flashes. The Forge's drawing pauses when off screen or in a hidden tab.
 
@@ -138,7 +147,7 @@ To update, change the number and the fingerprint, then ship your host. Patch: a 
 ```sh
 npm ci
 npm run demo     # fictional team on http://localhost:4173
-npm test         # builds, then checks the contract and both scenes in a browser
+npm test         # builds, then checks the contract and every scene in a browser
 ```
 
 To release: `npm version minor --sign-git-tag -m "Release %s"`, then `git push --follow-tags`. The tag runs the tests and publishes the file and its fingerprint.

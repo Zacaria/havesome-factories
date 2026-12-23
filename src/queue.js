@@ -1,7 +1,8 @@
 // The Queue scene: the house, its robots and their moves.
-import { h, px, useEffect, useRef, useState, moreProps, workLabel } from './kit.js';
+import { h, px, useRef, moreProps, workLabel } from './kit.js';
 import { logoPattern, projectInitials } from './logo.js';
-import { HOUSE_KINDS, houseKey, houseLayout, houseMoves } from './queue-layout.js';
+import { HOUSE_KINDS, houseKey, houseLayout } from './queue-layout.js';
+import { HouseLeaver, useMoves, useSize } from './moves.js';
 
 // A card keeps its desk between readings; a freed desk is reused, lowest first.
 const houseDesks = new Map();
@@ -38,7 +39,7 @@ function botArt({id, project_slug, project:name, logo, colour}, letters) {
     h('g',{className:'b-head'},...crest,...head,h('g',{className:'b-eyes'},px(look[0],top + 1,2,1.5,eyes),px(look[1],top + 1,2,1.5,eyes))));
 }
 // What the worker does now, on its screen (24 × 16 grid).
-function screenArt(activity) {
+export function screenArt(activity) {
   const ink = 'var(--amber)', soft = 'var(--muted)', bars = widths => widths.map((w,i) => px(3,2 + i * 3,w,1.5,i % 2 ? soft : ink,{key:i,className:'s-line',style:{animationDelay:i * .35 + 's'}}));
   if (activity === 'write') return bars([14,18,10,16]);
   if (activity === 'run') return h('g',{className:'s-scroll'},...bars([8,14,6,17,11,15,7,13,9,16]));
@@ -103,13 +104,12 @@ function HouseBot({item, kind, at, size, big, card, t, delay, closes}) {
     big && item.project && h('span',{className:'bot-name'},item.project),
     big && closes && h('span',{className:'bot-closes'},t('closes')));
 }
-const HOUSE_MS = 2600;
 // The running cards whose desk closes behind them: those past the open number, highest desks first.
 export function closingCards(work, seatOf, open) {
   if (open == null) return new Set();
   return new Set(work.map(item => [houseKey(item),seatOf(item)]).sort((a,b) => (b[1] == null ? 1e9 : b[1]) - (a[1] == null ? 1e9 : a[1])).slice(0,Math.max(0,work.length - open)).map(([key]) => key));
 }
-function houseSeats(house, desks) {
+export function houseSeats(house, desks) {
   const max = desks.max == null ? house.work.length : desks.open;
   // Blocked, nobody changes desk; lowered, a card past the open desks takes a lower one if there is one.
   seatDesks.max = desks.blocked ? 1e9 : max; seatDesks(house.work);
@@ -117,38 +117,12 @@ function houseSeats(house, desks) {
   return {max,seats,total,closing};
 }
 export function Queue({house, desks, t, card, big, onMore}) {
-  const root = useRef(null), last = useRef(null), [width,setWidth] = useState(0), [tall,setTall] = useState(0), [leaving,setLeaving] = useState([]);
-  useEffect(() => { const el = root.current; if (!el) return; const fit = () => { setWidth(el.clientWidth); if (big) setTall(Math.max(0,window.innerHeight - 130)); }; fit(); const watch = new ResizeObserver(fit); watch.observe(el); return () => watch.disconnect(); },[]);
+  const root = useRef(null), {width,tall} = useSize(root,big);
   const {max,seats,total,closing} = houseSeats(house,desks);
   const counts = {ready:house.ready.length,scheduled:house.scheduled.length,mine:house.mine.length,blocked:house.blocked.length};
   const layout = houseLayout({width:width || 800,max:total,counts,big,tall}), placed = new Map();
   HOUSE_KINDS.forEach(kind => house[kind].forEach((item,i) => { if (kind !== 'work' && i >= layout.places[kind].shown) return; placed.set(houseKey(item),{item,kind,at:layout.spot(kind,kind === 'work' ? seats[i] : i),size:kind === 'work' ? layout.size : layout.places[kind].size}); }));
-  useEffect(() => {
-    const before = last.current; last.current = {house,placed,layout,width};
-    // First drawing, resize or hidden page: everyone is simply in place.
-    if (!before || !before.width || before.width !== width || before.layout.height !== layout.height || document.hidden || !root.current || !root.current.animate) return;
-    const bot = key => Array.from(root.current.querySelectorAll('.house-bot')).find(el => el.dataset.key === key);
-    const moves = houseMoves(before.house,house), moved = new Set(moves.map(m => m.key)), gone = [];
-    const travel = (el,way,end,ms) => {
-      const steps = way.filter((p,i) => !i || Math.abs(p.x - way[i-1].x) + Math.abs(p.y - way[i-1].y) > 1), lengths = steps.map((p,i) => i ? Math.hypot(p.x - steps[i-1].x,p.y - steps[i-1].y) : 0), sum = lengths.reduce((a,c) => a + c,0) || 1; let run = 0;
-      el.classList.add('moving');
-      const motion = el.animate(steps.map((p,i) => { run += lengths[i]; return {offset:Math.min(1,run / sum),transform:`translate(-50%,-50%) translate(${p.x - end.x}px,${p.y - end.y}px)`}; }),{duration:ms,easing:'linear'});
-      motion.onfinish = motion.oncancel = () => el.classList.remove('moving');
-    };
-    const flip = list => list.slice().reverse();
-    moves.forEach(move => {
-      const from = before.placed.get(move.key), to = placed.get(move.key);
-      if (to) {
-        const el = bot(move.key); if (!el) return;
-        const start = from ? layout.toHall(from.at) : layout.outside.before;
-        travel(el,start.concat(flip(layout.toHall(to.at))),to.at,HOUSE_MS);
-      } else if (from && !HOUSE_KINDS.includes(move.to)) gone.push(Object.assign({},from,{key:move.key,to:move.to}));
-    });
-    // Someone slid along the queue or the bench.
-    placed.forEach((to,key) => { const from = before.placed.get(key); if (moved.has(key) || !from || from.kind !== to.kind || Math.hypot(from.at.x - to.at.x,from.at.y - to.at.y) < 1) return; const el = bot(key); if (el) travel(el,[from.at,to.at],to.at,700); });
-    if (gone.length) { setLeaving(old => old.filter(x => !gone.some(g => g.key === x.key)).concat(gone)); }
-  });
-  const drop = key => setLeaving(old => old.filter(x => x.key !== key));
+  const [leaving,drop] = useMoves({root,house,placed,layout,width});
   const mineOn = house.mine.length > 0, room = (kind,r,label,more) => h('span',{key:'l' + kind,className:'house-label label-' + kind,style:{left:r.x + 7,top:r.y + (big ? 8 : 5),maxWidth:r.w - 9}},label,more);
   const chips = ['ready','mine','blocked','scheduled'].map(kind => { const p = layout.places[kind], extra = counts[kind] - p.shown; if (extra <= 0) return null; const at = p.at(p.shown); return h(onMore ? 'button' : 'span',{key:'m' + kind,...moreProps(t,extra,onMore),className:'house-more',style:{left:at.x,top:at.y,width:p.size,height:p.size}},'+' + extra); });
   const r = layout.rooms, exitAt = layout.vertical ? {x:layout.mid,y:layout.exit} : {x:layout.exit,y:layout.mid};
@@ -161,19 +135,6 @@ export function Queue({house, desks, t, card, big, onMore}) {
     room('blocked',r.blocked,t('blocked',{count:house.blocked.length})),
     h('span',{key:'lexit',className:'house-label label-exit',style:layout.vertical ? {left:layout.mid + layout.hall + 8,top:layout.exit + (big ? 14 : 7)} : {left:layout.exit + 7,top:layout.mid - layout.hall - 20}},t('exit')),
     ...Array.from(placed,([key,p],i) => h(HouseBot,{key,item:p.item,kind:p.kind,at:p.at,size:p.size,big,card,t,closes:closing.has(key),delay:(Array.from(key).reduce((n,c) => n + c.charCodeAt(0),0) % 23) / 10})),
-    ...leaving.map(g => h(HouseLeaver,{key:'gone' + g.key,gone:g,layout,exitAt,done:() => drop(g.key)})),
+    ...leaving.map(g => h(HouseLeaver,{key:'gone' + g.key,gone:g,layout,exitAt,art:botArt(g.item,g.size >= 24),done:() => drop(g.key)})),
     ...chips]);
-}
-// A card that left: delivered with its parcel through the exit, or simply gone. Removed once outside.
-function HouseLeaver({gone, layout, exitAt, done}) {
-  const ref = useRef(null), delivered = gone.to === 'delivered';
-  useEffect(() => {
-    const way = layout.toHall(gone.at).concat(gone.to === 'away' ? layout.outside.before : layout.outside.after);
-    const lengths = way.map((p,i) => i ? Math.hypot(p.x - way[i-1].x,p.y - way[i-1].y) : 0), sum = lengths.reduce((a,c) => a + c,0) || 1; let run = 0;
-    ref.current.animate(way.map((p,i) => { run += lengths[i]; return {offset:Math.min(1,run / sum),transform:`translate(-50%,-50%) translate(${p.x}px,${p.y}px)`}; }),{duration:HOUSE_MS + 600,easing:'linear',fill:'forwards'});
-    const timer = setTimeout(done,HOUSE_MS + 1900); return () => clearTimeout(timer);
-  },[]);
-  return h('span',{'aria-hidden':true},
-    h('span',{ref,className:'house-bot house-leaver moving' + (delivered ? ' delivered' : ''),style:{left:0,top:0,width:gone.size,height:gone.size,transform:`translate(-50%,-50%) translate(${gone.at.x}px,${gone.at.y}px)`}},h('span',{className:'bot-art'},botArt(gone.item,gone.size >= 24)),h('i',{className:'bot-parcel'})),
-    delivered && h('span',{className:'house-confetti',style:{left:exitAt.x,top:exitAt.y}},...Array.from({length:14},(_,i) => h('i',{key:i,style:{'--x':Math.round(Math.cos(i * 2.4) * (12 + i * 1.6)) + 'px','--y':Math.round(Math.sin(i * 2.4) * (12 + i * 1.6)) + 'px',background:['var(--amber)','var(--green)','var(--blue)','var(--purple)'][i % 4]}}))));
 }

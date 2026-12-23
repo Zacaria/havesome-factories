@@ -6,13 +6,14 @@ const h = React.createElement;
 const Factory = HavesomeFactories.withReact(React);
 document.head.append(Object.assign(document.createElement('style'), {textContent:HavesomeFactories.css}));
 
-const logo = (background, mark) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="8" fill="${background}"/><text x="20" y="27" text-anchor="middle" font-family="sans-serif" font-size="21" font-weight="bold" fill="white">${mark}</text></svg>`);
+// Logos of every shape: round, white on nothing, wide, tall, and a project without any.
+const logo = (width, height, body) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${width * 4}" height="${height * 4}" viewBox="0 0 ${width} ${height}">${body}</svg>`);
 const projects = {
-  shop:{name:'Corner Shop', colour:'#e8565c', logo:logo('#b8343c','C')},
-  bus:{name:'Night Bus', colour:'#3f9bf0', logo:logo('#1f6fc0','N')},
-  garden:{name:'Paper Garden', colour:'#46c46c', logo:logo('#1f8544','P')},
-  light:{name:'Lighthouse', colour:'#f0a02c'},
-  tide:{name:'Tide Tables', colour:'#b07cff'}
+  shop:{name:'Corner Shop', colour:'#e8565c'},
+  bus:{name:'Night Bus', colour:'#3f9bf0', logo:logo(24,24,'<circle cx="12" cy="12" r="12" fill="#ffd34d"/><path d="M15 4a9 9 0 1 0 5 13A9 9 0 0 1 15 4" fill="#17306b"/>')},
+  garden:{name:'Paper Garden', colour:'#46c46c', logo:logo(24,24,'<path d="M1 12 23 2 17 22 11 15z" fill="#fff"/><path d="M11 15 23 2 9 13v8z" fill="#b9f0d3"/>')},
+  light:{name:'Lighthouse', colour:'#f0a02c', logo:logo(12,24,'<path d="M4 8h4l2 16H2z" fill="#d8342a"/><path d="M3.4 13h5.2l.5 4H2.9z" fill="#fff"/><path d="M3 3h6v5H3z" fill="#222"/><path d="M4 0h4v3H4z" fill="#d8342a"/>')},
+  tide:{name:'Tide Tables', colour:'#b07cff', logo:logo(32,14,'<g fill="none" stroke="#2a1c66" stroke-width="4"><path d="M0 5q4-6 8 0t8 0 8 0 8 0"/><path d="M0 11q4-6 8 0t8 0 8 0 8 0"/></g>')}
 };
 const cards = {
   a:{id:'a',title:'Write the welcome note',project:'shop',activity:'write',about:{name:'Corner Shop',url:'https://example.com/corner-shop'}},
@@ -30,10 +31,10 @@ const cards = {
   m:{id:'m',title:'Collect opening photos',project:'light',activity:'read'},
   n:{id:'n',title:'Check the next tide',project:'tide',activity:'run'}
 };
-const models = ['haiku','sonnet','opus','gpt','other'], turns = [0,2,3,1,0,1,2,0,3,0,0,1,0,2];
-Object.values(cards).forEach((card,i) => Object.assign(card,{model:models[(i + (i / 5 | 0)) % 5],aura:turns[i]}));
+const models = ['haiku','sonnet','opus','gpt','other'], turns = [8,63,112,27,5,34,71,3,128,15,2,41,9,88], auraAt = n => n < 20 ? 0 : n < 50 ? 1 : n < 100 ? 2 : 3;
+Object.values(cards).forEach((card,i) => Object.assign(card,{model:models[(i + (i / 5 | 0)) % 5],turns:turns[i],aura:auraAt(turns[i])}));
 // A big team: sixteen cards at work, one delivered and replaced at each step.
-const ring = Array.from({length:24},(_,i) => ({...Object.values(cards)[i % 14],id:'team' + i,model:models[i % 5],aura:(i * 3 + (i >> 2)) % 4,project:Object.keys(projects)[(i * 2 + (i / 5 | 0)) % 5]}));
+const ring = Array.from({length:24},(_,i) => ({...Object.values(cards)[i % 14],id:'team' + i,model:models[i % 5],turns:turns[(i * 3 + 2) % 14] + i,aura:auraAt(turns[(i * 3 + 2) % 14] + i),project:Object.keys(projects)[(i * 2 + (i / 5 | 0)) % 5]}));
 const aside = [['mine',1],['mine',8],['blocked',5],['blocked',12]].map(([room,i]) => ({...ring[i],id:'aside' + i,room}));
 const crowdAt = step => [...ring.map((_,i) => ({...ring[(step + i) % 24],room:i < 16 ? 'work' : i < 19 ? 'ready' : 'scheduled'})),...aside];
 // A stable cast moves through the rooms, then returns to the first shift.
@@ -51,7 +52,7 @@ function makeState(step, {min,crowd}) {
   const scene = scenes[step % scenes.length];
   const list = crowd ? crowdAt(step) : ['work','ready','mine','blocked','scheduled'].flatMap(room => [...(scene[room] || '')].map(id => ({...cards[id],room})));
   const done = crowd ? [ring[(step + 23) % 24].id] : [...(scene.done || '')];
-  return min ? {cards:list.map(({id,room}) => ({id,room})),done} : {cards:list,done,projects,...(crowd ? {slots:16} : {slots:8,closedSlots:2,later:3})};
+  return min ? {cards:list.map(({id,room}) => ({id,room})),done} : {cards:list,done,projects,delivered:12 + step,...(crowd ? {slots:16} : {slots:8,closedSlots:2,later:3})};
 }
 function readLocation() {
   const params = new URLSearchParams(location.search);

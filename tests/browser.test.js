@@ -88,16 +88,16 @@ test('sprite failure reports once and retry restores forge',async()=>withPage({f
  await p.evaluate(()=>{window.loaded=0;window.Image=class extends window.RealImage {constructor(){super();this.addEventListener('load',()=>window.loaded++);}}});await p.locator('.house-retry').click();await p.locator('.forge-stage canvas').waitFor();await p.waitForFunction(()=>window.loaded===8);assert.equal(await p.locator('[role=alert]').count(),0);assert.deepEqual(await p.evaluate(()=>window.errors),[true]);
 }));
 
-for(const width of [1280,390]) for(const factory of ['queue','forge']) test(`minimal contract ${factory} ${width}`,async()=>withPage({width},async p=>{
+for(const width of [1280,390]) for(const factory of ['queue','forge','workshop']) test(`minimal contract ${factory} ${width}`,async()=>withPage({width},async p=>{
  await show(p,{});await waitScene(p);assert.ok(await p.locator('.house-plan').count());
  const cards=['ready','scheduled','work','mine','blocked','unknown'].map((room,i)=>({id:String(i),room}));await show(p,{factory,state:{cards}});await waitScene(p);assert.equal(await p.locator('.house-bot, .forge-bot').count(),5);assert.equal(await p.locator('button').count(),0);assert.doesNotMatch(await p.locator('.hsf').innerText(),/\?|undefined|null|NaN/);
  const rich={cards:[{id:'one',room:'work',project:'p',title:'Secret',stale:true}],projects:{p:{name:'Project'}}};if(factory==='forge'){await show(p,{factory:'queue'});await p.locator('.house-plan').waitFor();} await show(p,{factory,state:rich,options:{project:false,title:false}});if(factory==='forge') await waitForge(p); else await p.waitForTimeout(100);const html=await p.locator('.hsf').innerHTML();await show(p,{factory,state:{cards:[{id:'one',room:'work',stale:true}]}});await p.waitForTimeout(100);assert.equal(await p.locator('.hsf').innerHTML(),html);
  await show(p,{factory:'unknown',state:{cards:[]},labels:{workOf:'Working {count} of {slots}'}});await p.locator('.house-plan').waitFor();await show(p,{factory:'unknown',state:{slots:3,cards:[{id:'1',room:'work'}]},labels:{workOf:'Working {count} of {slots}'}});assert.match(await p.locator('.label-office').innerText(),/Working 1 of 3/);
 }));
 
-for (const factory of ['queue','forge']) {
+for (const factory of ['queue','forge','workshop']) {
  const cards=[{id:'a',room:'work',title:'First',about:{name:'Example',url:'https://example.com/',link:'See the site'}},{id:'b',room:'work',title:'Second'}];
- const selector=factory==='queue'?'.house-bot':'.forge-bot';
+ const selector=factory!=='forge'?'.house-bot':'.forge-bot';
  test(`${factory} bubble mouse and keyboard`,async()=>withPage({width:390},async p=>{
   await show(p,{factory,state:{cards},onCard:()=>{}}); const card=p.locator(selector).first(), next=p.locator(selector).nth(1), bubble=p.locator('.about'); await card.waitFor(); if(factory==='forge') await waitForge(p);
   assert.equal(await card.getAttribute('title'),null); await card.hover(); await bubble.waitFor(); assert.match(await bubble.innerText(),/Example/); assert.equal(await bubble.locator('a').getAttribute('href'),'https://example.com/');assert.equal(await bubble.locator('a').innerText(),'See the site');
@@ -118,14 +118,14 @@ for (const factory of ['queue','forge']) {
   await show(p,{factory,state:{cards}});await card.tap();await p.locator('.about').waitFor();await card.tap();await p.locator('.about').waitFor({state:'detached'});await card.tap();await p.locator('.about').waitFor();await p.locator('body').tap({position:{x:1,y:1}});await p.locator('.about').waitFor({state:'detached'});
  }));
 }
-for(const factory of ['queue','forge']) for(const compat of [false,true]) test(`${factory} ${compat?'preact':'react'} in shadow root updates with bubble`,async()=>withPage({compat,shadow:true},async p=>{
- const cards=[{id:'a',room:'work',title:'A',about:{name:'Example',url:'https://example.com/'}}];await show(p,{factory,state:{cards},onCard:()=>{}});const card=p.locator(factory==='queue'?'.house-bot':'.forge-bot').first();await card.waitFor();if(factory==='forge')await waitForge(p);await card.hover();await p.locator('.about').waitFor();assert.ok(await p.locator('#root').evaluate(e=>!!e.shadowRoot.querySelector('style')));await show(p,{factory,state:{cards:[...cards,{id:'b',room:'work',title:'B'}]},onCard:()=>{}});await p.waitForFunction(()=>document.querySelector('#root').shadowRoot.querySelectorAll('.house-bot.is-work,.forge-bot.is-work').length===2);
+for(const factory of ['queue','forge','workshop']) for(const compat of [false,true]) test(`${factory} ${compat?'preact':'react'} in shadow root updates with bubble`,async()=>withPage({compat,shadow:true},async p=>{
+ const cards=[{id:'a',room:'work',title:'A',about:{name:'Example',url:'https://example.com/'}}];await show(p,{factory,state:{cards},onCard:()=>{}});const card=p.locator(factory!=='forge'?'.house-bot':'.forge-bot').first();await card.waitFor();if(factory==='forge')await waitForge(p);await card.hover();await p.locator('.about').waitFor();assert.ok(await p.locator('#root').evaluate(e=>!!e.shadowRoot.querySelector('style')));await show(p,{factory,state:{cards:[...cards,{id:'b',room:'work',title:'B'}]},onCard:()=>{}});await p.waitForFunction(()=>document.querySelector('#root').shadowRoot.querySelectorAll('.house-bot.is-work,.forge-bot.is-work').length===2);
 }));
 
-for(const factory of ['queue','forge']) test(`${factory} takes no new card with zero slots: every desk closes behind its card`,async()=>withPage({},async p=>{
+for(const factory of ['queue','forge','workshop']) test(`${factory} takes no new card with zero slots: every desk closes behind its card`,async()=>withPage({},async p=>{
  const s=fixture();s.slots=0;s.closedSlots=16;await show(p,{factory,state:s,onCard:()=>{}});await waitScene(p);if(factory==='forge')await waitForge(p);
- const work=p.locator(factory==='queue'?'.house-bot.is-work':'.forge-bot.is-work');assert.equal(await work.count(),7);assert.ok((await work.evaluateAll(all=>all.map(e=>e.getAttribute('aria-label')))).every(x=>x.endsWith('closes after this card')));
- assert.equal((await p.locator(factory==='queue'?'.label-office':'.label-work').innerText()).trim(),'At work · 7');assert.equal(await p.locator(factory==='queue'?'.plan-desk.off':'.forge-off').count(),9);
+ const work=p.locator(factory!=='forge'?'.house-bot.is-work':'.forge-bot.is-work');assert.equal(await work.count(),7);assert.ok((await work.evaluateAll(all=>all.map(e=>e.getAttribute('aria-label')))).every(x=>x.endsWith('closes after this card')));
+ assert.equal((await p.locator(factory!=='forge'?'.label-office':'.label-work').innerText()).trim(),'At work · 7');assert.equal(await p.locator(factory!=='forge'?'.plan-desk.off':'.forge-off').count(),9);
 }));
 test('forge gives each project its own colour',async()=>withPage({},async p=>{
  const s=fixture();for(const x of Object.values(s.projects)) delete x.colour;await show(p,{factory:'forge',state:s,onCard:()=>{}});await waitForge(p);
@@ -137,8 +137,44 @@ test('a bubble stays when its hero walks away from a still mouse',async()=>withP
  await show(p,{factory:'forge',state:{cards:cards.slice(1)},onCard:()=>{}});await waitForge(p);assert.ok(dist((await feet(p)).c,from.c)>10);await p.waitForTimeout(400);assert.match(await p.locator('.about').innerText(),/Example c/);
  await p.mouse.move(2,2);await p.locator('.about').waitFor({state:'detached'});
 }));
-for(const factory of ['queue','forge']) test(`${factory}: straight from one bubble's card to another, the new bubble stays`,async()=>withPage({},async p=>{
+for(const factory of ['queue','forge','workshop']) test(`${factory}: straight from one bubble's card to another, the new bubble stays`,async()=>withPage({},async p=>{
  await show(p,{factory,state:{cards:[{id:'a',room:'work',title:'A',about:{name:'Example'}},{id:'b',room:'mine',title:'B',about:{private:true}}]},onCard:()=>{}});await waitScene(p);if(factory==='forge')await waitForge(p);
  await p.locator('[aria-label^="A "]').hover();await p.locator('.about',{hasText:'Example'}).waitFor();await p.locator('[aria-label^="B "]').hover();await p.waitForTimeout(500);
  assert.equal(await p.locator('.about').innerText(),'Private');
+}));
+
+// The Workshop. `painted`: what each robot really covers, in CSS pixels, without its empty cells.
+const painted = p => p.locator('.house-bot').evaluateAll(all=>all.map(e=>{const b=[...e.querySelectorAll('.w-robot path,.w-tile')].filter(x=>getComputedStyle(x).visibility==='visible').map(x=>x.getBoundingClientRect());return {id:e.dataset.key,work:e.classList.contains('is-work'),left:Math.min(...b.map(r=>r.left)),right:Math.max(...b.map(r=>r.right)),top:Math.min(...b.map(r=>r.top)),bottom:Math.max(...b.map(r=>r.bottom))};}));
+const texts = p => p.locator('.shop-name,.house-label').evaluateAll(all=>all.map(e=>{const r=e.getBoundingClientRect();return {id:e.textContent,left:r.left,right:r.right,top:r.top,bottom:r.bottom,z:Number(getComputedStyle(e).zIndex),cut:e.scrollWidth>e.clientWidth+1};}));
+const touch = (a,b) => a.left<b.right-.6&&b.left<a.right-.6&&a.top<b.bottom-.6&&b.top<a.bottom-.6;
+const MODELS=['haiku','sonnet','opus','gpt','unknown'], TURNS=[8,112,34,63,3,24,71,15,46,128,5,29,88,12,55,19], svg=(w,h,body)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`);
+const LOGOS={round:svg(96,96,'<circle cx="48" cy="48" r="48" fill="#17306b"/>'),wide:svg(400,80,'<rect width="400" height="80" fill="#111"/>'),tall:svg(40,160,'<rect width="40" height="160" fill="#d8342a"/>'),white:svg(96,96,'<path d="M4 48 92 8 68 88z" fill="#fff"/>')};
+const crew = n => ({slots:n===6?8:16,delivered:14,projects:{...Object.fromEntries(Object.entries(LOGOS).map(([k,logo])=>[k,{name:'Project '+k,logo,colour:'#4c8dff'}])),none:{name:'Corner Shop',colour:'#e8565c'}},cards:[...TURNS.slice(0,n).map((turns,i)=>({id:'w'+i,room:'work',model:MODELS[i%5],project:['round','wide','tall','white','none'][(i+(i/5|0))%5],turns,activity:'run',title:'Work '+i})),...['ready','scheduled','mine','blocked'].flatMap((room,k)=>Array.from({length:2},(_,i)=>({id:room+i,room,model:MODELS[(i+k)%5],project:'none'})))]});
+for(const width of [1280,390]) for(const n of [6,16]) test(`workshop ${n} at work ${width}: nobody touches, no text is covered, never higher than the queue`,async()=>withPage({width},async p=>{
+ await p.locator('#root').evaluate((e,w)=>{e.style.width=w+'px';},width===390?336:882);
+ const state=crew(n);await show(p,{factory:'queue',state});await p.locator('.house-plan').waitFor();const height=await p.locator('.house').evaluate(e=>e.offsetHeight);
+ await show(p,{factory:'workshop',state,onCard:()=>{}});await p.locator('.shop').waitFor();await p.waitForTimeout(100);assert.ok(await p.locator('.shop').evaluate(e=>e.offsetHeight)<=height);assert.ok(await fits(p));
+ for(let shot=0;shot<6;shot++){const bots=await painted(p),work=bots.filter(b=>b.work),words=await texts(p);assert.equal(work.length,n);
+  work.forEach((a,i)=>work.slice(i+1).forEach(b=>assert.ok(!touch(a,b),`${a.id} touches ${b.id}`)));words.forEach(w=>bots.forEach(b=>assert.ok(!touch(w,b),`${b.id} on « ${w.id} »`)));
+  words.forEach((w,i)=>words.slice(i+1).forEach(o=>assert.ok(!touch(w,o),`« ${w.id} » on « ${o.id} »`)));assert.ok(words.every(w=>w.z>4));await p.waitForTimeout(170);}
+ assert.deepEqual(await p.locator('.house-label').evaluateAll(all=>all.filter(e=>e.scrollWidth>e.clientWidth).map(e=>e.textContent)),[]);
+ await p.evaluate(()=>window.show({...window.props,big:true}));await p.waitForTimeout(100);await finger(p.locator('button.house-bot'));assert.ok(await fits(p));
+}));
+test('workshop: one silhouette per model, and screens that pile up with the turns',async()=>withPage({},async p=>{
+ const at=async cards=>{await show(p,{factory:'workshop',state:{cards:cards.map((c,i)=>({id:'c'+i,room:'work',...c}))},onCard:()=>{}});await p.locator('.shop').waitFor();return p.locator('.plan-desk').evaluateAll(all=>all.map(e=>e.dataset.screens+(e.classList.contains('hot')?' red':'')));};
+ assert.deepEqual(await at([0,19,20,49,50,99,100].map(turns=>({turns}))),['1','1','2','2','3','3','3 red']);assert.equal(await p.locator('.w-tile').count(),0,'no black square without a project');assert.deepEqual(await at([{aura:0},{aura:1},{aura:2},{aura:3},{},{turns:5,aura:3}]),['1','2','3','3 red','1','1']);
+ await at(MODELS.map(model=>({model,turns:7,title:'Card',activity:'write'})));const bots=p.locator('.shop-bot');assert.deepEqual(await bots.evaluateAll(all=>all.map(e=>e.dataset.robot)),['haiku','sonnet','opus','gpt','other']);
+ assert.equal(new Set(await bots.evaluateAll(all=>all.map(e=>[...e.querySelectorAll('path')].map(x=>x.getAttribute('d')).join()))).size,5);assert.equal(await bots.nth(2).getAttribute('title'),'Card · at work · Opus · 7 turns');assert.deepEqual(await p.locator('.shop-name').allInnerTexts().then(all=>all.map(x=>x.replace(/\s+/g,' '))),['Haiku 7','Sonnet 7','Opus 7','GPT 7','Other 7']);
+ const act=async activity=>{await at([{activity}]);return p.locator('.shop-screen svg').first().innerHTML();};assert.equal(new Set([await act('write'),await act('run'),await act('read'),await act('browse'),await act('delegate'),await act('think'),await act('idle')]).size,7);
+}));
+test('workshop: any logo stays whole on the same square, on a ground where it shows',async()=>withPage({},async p=>{
+ const keys=[...Object.keys(LOGOS),'none','lost'],state=crew(6);state.projects.lost={name:'Lost',logo:'data:image/png;base64,AAAA'};state.cards=keys.map(project=>({id:project,room:'work',project}));
+ await show(p,{factory:'workshop',state});await p.waitForFunction(()=>[...document.querySelectorAll('.w-tile')].map(e=>e.dataset.ground).join()==='light,light,dark,dark,none,grey');
+ assert.deepEqual(await p.locator('.w-tile').evaluateAll(all=>all.map(e=>{const r=e.querySelector('rect').getBoundingClientRect(),i=e.querySelector('image');return [r.width,r.height,i&&i.getAttribute('preserveAspectRatio')].join();})),[...keys.map(k=>k==='none'?'30,30,':'30,30,xMidYMid meet')]);assert.equal(await p.locator('.w-letters').textContent(),'CS');
+}));
+test('workshop: robots, screens and belt keep moving under reduced motion; a delivery leaves by the belt',async()=>withPage({},async p=>{
+ await p.evaluate(state=>{window.state=state;window.show({factory:'workshop',state,onCard:()=>{}});},crew(6));await p.locator('.shop').waitFor();await p.waitForTimeout(700);
+ const loops=await p.locator('.shop :is(.w-hand,.w-head,.w-float,.shop-belt,.s-line,.s-scroll)').evaluateAll(all=>all.flatMap(e=>e.getAnimations()).map(a=>a.effect.getComputedTiming()).map(x=>[x.duration,x.iterations]));assert.ok(loops.length>15);assert.ok(loops.every(([ms,n])=>ms>=400&&n===Infinity),JSON.stringify(loops));
+ await p.evaluate(()=>{const s=window.state;s.cards=s.cards.filter(c=>c.id!=='w0').map(c=>c.id==='mine0'?{...c,room:'work'}:c);s.done=['w0'];window.show({...window.props,state:{...s}});});
+ const gone=p.locator('.house-leaver.delivered');await gone.waitFor();assert.equal(await p.locator('.house-bot.is-work.moving').count(),1);const x=await gone.evaluate(e=>e.getBoundingClientRect().x);await p.waitForTimeout(1500);assert.ok((await gone.evaluate(e=>e.getBoundingClientRect().x))-x>100);await gone.waitFor({state:'detached',timeout:7000});
 }));

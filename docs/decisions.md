@@ -12,8 +12,11 @@ Decided by Zacaria on 2026-12-23:
 8. The Forge is a Neo-Tokyo roof (direction C; black-and-white manga only if C did not work once built, and it does). It never takes more height than Queue at the same width.
 9. At first glance, without explanation, one must see who works, on which project, what waits and what is blocked. An effect that hurts this goes away.
 10. The Forge was worked on here until Zacaria liked it. He did on 2026-12-23, so Pilotage takes it from 0.2.0.
+11. A third scene, the Workshop, follows mock-up B (« Go pour la B »): the Queue's look, one silhouette per model, any logo on the chest, screens that pile up at 20 and 50 turns and turn red at 100. It stays a beta, and out of Pilotage, until he approves the demo.
 
 Choices made while building, open to change:
 
-11. A model always gives the same hero in the Forge; an unknown one gives the monk. The project colours the clothes, and the flames keep their own colours, never the project's.
-12. Line stays in Pilotage: it is a row of squares without animation, and Pilotage falls back to it when a scene fails.
+12. A model always gives the same hero in the Forge; an unknown one gives the monk. The project colours the clothes, and the flames keep their own colours, never the project's.
+13. Line stays in Pilotage: it is a row of squares without animation, and Pilotage falls back to it when a scene fails.
+14. The Workshop is called `workshop`. It takes an exact number of `turns` when the host has one, otherwise the `aura` level, so the public page can use it without giving a turn count.
+15. On a phone, the Workshop's rooms are one robot high under their title, so no robot reaches it. Cards without room are behind « +N ».

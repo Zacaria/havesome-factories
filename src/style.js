@@ -133,7 +133,73 @@ export const css = `
 .hsf .forge-stage button.forge-picked{display:flex;align-items:center;gap:8px;max-width:100%;min-height:44px;padding:2px 10px;border:1px solid rgb(255 255 255/.4);border-radius:var(--r-chip);background:rgb(11 9 24/.94);color:white;font-size:13px;cursor:pointer}
 .hsf .forge-picked b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hsf .forge-picked span{display:inline-flex;align-items:center;gap:4px;flex:none}
+.hsf .shop{--red:var(--factory-red,light-dark(#b3261a,#ff6f61));--floor:color-mix(in srgb,var(--ink) 4%,var(--bg))}
+.hsf .shop-later{fill:color-mix(in srgb,var(--ink) 8%,var(--bg))}
+.hsf .shop-yours{fill:color-mix(in srgb,var(--yellow) 26%,var(--bg))}
+.hsf .shop-stuck{fill:color-mix(in srgb,var(--red) 22%,var(--bg))}
+.hsf .shop-wall{fill:none;stroke:color-mix(in srgb,var(--ink) 58%,var(--bg));stroke-width:2}
+.hsf .shop-belt{fill:none;stroke:color-mix(in srgb,var(--ink) 28%,var(--bg));stroke-width:8;stroke-dasharray:2 12;--house-dur:.7s;animation:hsf-w-belt .7s linear infinite}
+.hsf .shop .plan-desk .desk-screen{stroke-width:2;transform-box:fill-box}
+.hsf .shop .on:not(.act-idle) .desk-screen{fill:#05070a;stroke:color-mix(in srgb,var(--yellow) 45%,white)}
+.hsf .shop .on.act-idle .desk-screen{fill:#05070a}
+.hsf .shop .on.hot .desk-screen{stroke:#ff5a4a}
+.hsf .shop .on .desk-screen+svg{--amber:#ffd257;--muted:#9fb4c4}
+.hsf .shop-screen{--house-dur:.5s;--house-loop:1;animation:hsf-w-land .5s steps(4) 1}
+.hsf .shop-screen>svg{--house-loop:infinite}
+.hsf .shop .house-label{z-index:6;font-size:11.5px;line-height:14px;text-shadow:0 0 3px var(--bg),0 0 3px var(--bg)}
+.hsf .shop.big .house-label{font-size:14px;line-height:20px}
+.hsf .shop.big.tight .house-label{font-size:12px}
+.hsf .shop .label-exit{color:var(--ink)}
+.hsf .shop .label-exit b{color:var(--ok);display:block;font-size:15px;line-height:18px;text-align:center}
+.hsf .shop.big .bot-name{max-width:70px;line-height:15px}
+.hsf .shop-name{position:absolute;z-index:6;transform:translateX(-50%);overflow:hidden;padding:0 1px;background:var(--floor);color:var(--ink);font-size:11.5px;font-weight:700;letter-spacing:-.02em;line-height:12px;white-space:nowrap;text-align:center;text-overflow:ellipsis;pointer-events:none}
+.hsf .shop.tight .shop-name{font-size:11px;line-height:11px}
+.hsf .shop.big .shop-name{font-size:13px;line-height:16px}
+.hsf .shop-name b{display:flex;justify-content:center;gap:.3em}
+.hsf .shop-name i{overflow:hidden;font-style:normal;text-overflow:ellipsis}
+.hsf .shop-name span{display:block;overflow:hidden;font-size:12px;font-weight:400;text-overflow:ellipsis}
+.hsf .shop-name.free{color:var(--muted);font-weight:500}
+.hsf .shop-name.hot{color:var(--red)}
+.hsf .shop .bot-sign{left:3px;right:auto;top:0}
+.hsf .shop .bot-sign.mine{background:color-mix(in srgb,var(--yellow) 40%,#ffc53d);border-color:#0b0e13;color:#0b0e13}
+.hsf .shop .moving .w-bar{display:none}
+.hsf .w-robot{display:block;width:100%;height:100%;overflow:visible;--c:var(--own);--ink:#0b0e13;--iron:#66727e;--sun:#ffc53d;--eye:#fff;--l:color-mix(in srgb,var(--c) 58%,white);--s:color-mix(in srgb,var(--c) 70%,white);--a:color-mix(in srgb,var(--c) 66%,black);--d:color-mix(in srgb,var(--c) 50%,black)}
+@supports (color:oklch(from red l c h)){.hsf .w-robot{--c:oklch(from var(--own) max(l,.52) c h)}}
+.hsf .w-tile image{image-rendering:auto}
+.hsf .w-letters{font-family:var(--font);font-weight:800;fill:var(--l)}
+.hsf :is(.w-call,.w-turned,.w-bar){visibility:hidden}
+.hsf .is-mine:not(.moving) .w-call,.hsf .is-blocked .w-bar{visibility:visible}
+.hsf .is-mine:not(.moving) .w-hand:not(.w-tool){visibility:hidden}
+.hsf .is-mine .w-call,.hsf .is-mine .w-tool{--house-dur:1.6s;animation:hsf-w-nod 1.6s steps(1) var(--delay) infinite}
+.hsf .w-eyes{--house-dur:4s;animation:hsf-w-blink 4s steps(1) var(--delay) infinite}
+.hsf .w-float{--house-dur:2.1s;animation:hsf-w-float 2.1s steps(1) var(--delay) infinite}
+.hsf .w-blade{--house-dur:.24s;animation:hsf-w-turn .24s steps(1) infinite}
+.hsf .w-blade.w-turned{animation-delay:-.12s}
+.hsf .is-work:not(.act-idle) .w-hand{--house-dur:.9s;animation:hsf-w-type .9s steps(1) var(--delay) infinite}
+.hsf .is-work:not(.act-idle) .w-tool{animation-name:hsf-w-press}
+.hsf .is-work.act-run .w-hand{--house-dur:.5s;animation-duration:.5s}
+.hsf .is-work.act-think .w-hand{--house-dur:2.4s;animation-duration:2.4s}
+.hsf :is(.is-work,.is-ready):not(.act-idle) .w-head{--house-dur:2.6s;animation:hsf-w-nod 2.6s steps(1) var(--delay) infinite}
+.hsf .moving :is(.w-leg,.w-track){--house-dur:.36s;animation:hsf-w-lift .36s steps(1) infinite}
+.hsf .moving .w-track{--house-dur:.3s;animation-name:hsf-w-turn}
+.hsf .moving :is(.w-other,.w-track.w-turned){animation-delay:-.18s}
+.hsf .is-scheduled .w-robot{filter:saturate(.5) brightness(.72)}
+.hsf .is-blocked .w-robot>g:not(.w-bar){filter:saturate(.35) brightness(.8)}
+.hsf .is-blocked .w-robot{--eye:#ff8578}
+.hsf .stale .w-robot{filter:saturate(.45)}
+.hsf :is(.is-scheduled,.stale,.act-idle) .w-robot{--eye:#66727e}
+.hsf :is(.is-scheduled,.stale,.act-idle,.is-blocked):not(.moving) :is(.w-blade,.w-float,.w-eyes){animation:none}
+.hsf .shop .delivered .bot-parcel{left:auto;right:-2px;top:44%;width:18px;height:15px}
 @media (prefers-reduced-motion:reduce){.hsf .house *{animation-duration:var(--house-dur)!important;animation-iteration-count:var(--house-loop,infinite)!important}}
+@keyframes hsf-w-belt{to{stroke-dashoffset:-14}}
+@keyframes hsf-w-land{from{transform:translateY(-6px);opacity:0}}
+@keyframes hsf-w-lift{50%,99%{transform:translateY(-1px)}}
+@keyframes hsf-w-nod{50%,99%{transform:translateY(1px)}}
+@keyframes hsf-w-float{50%,99%{transform:translateY(-1px)}}
+@keyframes hsf-w-type{0%{transform:none}25%{transform:translateY(-2px)}50%{transform:translateY(-1px)}75%{transform:translateY(-3px)}}
+@keyframes hsf-w-press{0%{transform:none}25%{transform:translateY(2px)}50%{transform:none}75%{transform:translateY(1px)}}
+@keyframes hsf-w-turn{0%{visibility:visible}50%,to{visibility:hidden}}
+@keyframes hsf-w-blink{0%{opacity:1}94%,to{opacity:0}}
 @keyframes hsf-bot-breathe{50%{transform:translateY(5%)}}
 @keyframes hsf-bot-look{0%,60%{transform:none}66%{transform:translateX(-14%)}80%{transform:translateX(14%)}94%{transform:none}97%{transform:scaleY(.2)}}
 @keyframes hsf-bot-type{from{transform:translateY(-22%)}to{transform:none}}

@@ -11,6 +11,7 @@ const LABELS = {
   ready:'Ready · {count}', scheduled:'Scheduled · {count}', work:'At work · {count}', workOf:'At work · {count}/{slots}', mine:'Waiting on you · {count}', blocked:'Other blocked · {count}', exit:'Exit',
   statusReady:'ready', statusScheduled:'scheduled', statusWork:'at work', statusMine:'waiting on you', statusBlocked:'blocked',
   more:'{count} more, enlarge to see them', later:'{count} more scheduled later', closes:'closes after this card', private:'Private',
+  delivered:'Done', free:'free', turns:'{count} turns', otherModel:'Other',
   projects:'Projects', allProjects:'Show every project', failed:'This scene could not load: the queue is shown instead.', retry:'Retry'
 };
 export const labeller = labels => (key, params = {}) => String((labels && labels[key]) ?? LABELS[key]).replace(/\{(\w+)\}/g,(match,name) => params[name] ?? match);
