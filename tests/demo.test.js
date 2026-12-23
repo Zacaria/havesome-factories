@@ -24,6 +24,7 @@ test('the demo shows both factories, with and without the optional fields, at 12
       for (let i = 0; i < 3; i++) await p.goBack();
       await p.locator('.house').waitFor(); await p.close();
     }
+    const crowd = await browser.newPage({viewport:{width:390,height:900},deviceScaleFactor:2}); await crowd.goto(url+'/?factory=forge&team=big'); await crowd.locator('.forge-bot.is-work').first().waitFor(); assert.equal(await crowd.locator('.forge-bot.is-work').count(),16); await crowd.close();
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); server.close(); }
 });

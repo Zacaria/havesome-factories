@@ -19,6 +19,6 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm test
       - run: cd dist && sha256sum havesome-factories.js > SHA256SUMS && cat SHA256SUMS
-      - run: gh release create "$GITHUB_REF_NAME" dist/havesome-factories.js dist/SHA256SUMS --verify-tag --generate-notes
+      - run: gh release create "$GITHUB_REF_NAME" dist/havesome-factories.js dist/SHA256SUMS --verify-tag --generate-notes ${{ contains(github.ref_name, '-') && '--prerelease' || '' }}
         env:
           GH_TOKEN: ${{ github.token }}

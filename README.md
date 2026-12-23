@@ -11,7 +11,7 @@ You give a state, a factory draws it and animates what changed since the previou
 ![React](https://img.shields.io/badge/React-%E2%89%A518%20or%20Preact-126557?labelColor=1a2926)
 ![licence](https://img.shields.io/badge/licence-MIT-126557?labelColor=1a2926)
 
-[Use it](#use-it) · [Contract](#contract) · [Update by version](#update-by-version) · [Decisions](docs/decisions.md) · [Releases](https://github.com/Zacaria/havesome-factories/releases)
+[Live demo](https://zacaria.github.io/havesome-factories/?factory=forge) · [Use it](#use-it) · [Contract](#contract) · [Update by version](#update-by-version) · [Decisions](docs/decisions.md) · [Releases](https://github.com/Zacaria/havesome-factories/releases)
 
 </div>
 
@@ -50,13 +50,13 @@ A factory never calls a network and knows nothing about a Kanban board or Hermes
 | Factory | What you see | Optional card fields it uses |
 |---|---|---|
 | `queue` | A house seen from above: robots wait outside, work at a desk, then leave with a parcel | `title`, `project`, `activity`, `about` |
-| `forge` | A pixel-art workshop: one android per card at its machine, the project's logo at its feet | `title`, `project`, `activity`, `about` |
+| `forge` | A night roof in Neo-Tokyo: each card is a hero in its project's colour, and the hero depends on the model. At work it fights a drone, waiting on you it calls with « ! », blocked it stands behind red bars | `title`, `project`, `activity`, `about`, `model`, `aura` |
 
 <img src="docs/img/queue.gif" alt="Queue: a delivered card leaves with its parcel while another one starts" width="100%">
 
-<img src="docs/img/forge.png" alt="Forge: androids at their machines, each with its project's logo" width="100%">
+<img src="docs/img/forge.png" alt="Forge: heroes fighting drones on a night roof, each in its project's colour, with the cards that wait and the blocked ones on the right" width="100%">
 
-<sub>Demo data. `npm run demo` plays both.</sub>
+<sub>Demo data. Both play in the [live demo](https://zacaria.github.io/havesome-factories/), published from `main`.</sub>
 
 ## Contract
 
@@ -68,7 +68,7 @@ A factory never calls a network and knows nothing about a Kanban board or Hermes
 | `state` | no | See below. Missing: an empty factory with its free stations |
 | `labels` | no | Texts to replace, see below |
 | `options` | no | `{ project: false }` ignores a field the factory declares in its `options`, as if no card had it |
-| `big` | no | Enlarged drawing with targets of 44 px at least. Queue shows everybody; Forge lists under the drawing the cards that do not fit |
+| `big` | no | Enlarged drawing with targets of 44 px at least. Everybody is shown: the drawing grows and the host scrolls |
 | `onCard(card)` | no | A card was pressed; you get your own card object back. Without it, cards are not buttons |
 | `onMore()` | no | « +N » was pressed. Without it, « +N » is plain text |
 | `onError(error)` | no | A scene could not load its images. The queue is already drawn instead, with a retry button |
@@ -94,8 +94,8 @@ A factory never calls a network and knows nothing about a Kanban board or Hermes
 | `stale` | no | At work, without news: the character stops |
 | `status` | no | Your own words for the card's situation (« blocked since 14:05 »). Fallback: the label of its room |
 | `about` | no | `{ name, url }` opens a bubble with the project's name and a link; `{ private: true }` a bubble with a padlock. Nothing without it |
-| `model` | no | `haiku`, `sonnet`, `opus`, `gpt` or `other`. No factory uses it yet |
-| `aura` | no | `0` to `3`: under 20 turns, 20+, 50+, 100+. No factory uses it yet |
+| `model` | no | `haiku`, `sonnet`, `opus`, `gpt` or `other`. The Forge's hero: courier on skates, swordsman, floating medium, mecha, and a monk for `other`, anything else or nothing |
+| `aura` | no | `0` to `3`: under 20 turns, 20+, 50+, 100+. The Forge's flames: none, yellow sparks, orange flames, red flames with lightning. Fallback: `0` |
 
 The bubble opens on hover (it closes when the mouse leaves), on keyboard focus (Tab then reaches the link, Escape closes) and on touch. On touch, when `onCard` is also set, the first press opens the bubble and the second one the card.
 
@@ -130,6 +130,8 @@ A host pins one exact version and its fingerprint, and ships that file. Nothing 
 curl -fLO https://github.com/Zacaria/havesome-factories/releases/download/v0.1.0/havesome-factories.js
 sha256sum havesome-factories.js   # compare with SHA256SUMS in the same release
 ```
+
+`0.1.0` still has the previous Forge. The Neo-Tokyo roof is in [`0.2.0-beta.1`](https://github.com/Zacaria/havesome-factories/releases/tag/v0.2.0-beta.1).
 
 To update, change the number and the fingerprint, then ship your host. Patch: a fix. Minor: a new factory, field or label; until 1.0 it may also change the contract, and the release notes say so.
 

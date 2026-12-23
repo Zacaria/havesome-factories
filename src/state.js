@@ -8,7 +8,7 @@ export function stateToHouse(state = {}, options = {}) {
   for (const card of state.cards || []) {
     if (!HOUSE_KINDS.includes(card.room)) continue;
     const item = {...card, original:card};
-    for (const field of ['title','project','activity','about']) if (options[field] === false) delete item[field];
+    for (const field of ['title','project','activity','about','model','aura']) if (options[field] === false) delete item[field];
     if (item.project) {
       const key = item.project, project = state.projects?.[key];
       item.project_slug = key;

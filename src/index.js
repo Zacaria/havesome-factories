@@ -10,7 +10,7 @@ const SCENES = {queue:Queue, forge:Forge};
 // `options`: the optional card fields a factory draws. It ignores the others.
 const factories = [
   {id:'queue', name:'Queue', options:['title','project','activity','about']},
-  {id:'forge', name:'Forge', options:['title','project','activity','about']}
+  {id:'forge', name:'Forge', options:['title','project','activity','about','model','aura']}
 ];
 
 function Factory({factory, state, labels, options, big = false, onCard, onMore, onError}) {

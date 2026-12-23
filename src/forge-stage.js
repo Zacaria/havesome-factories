@@ -1,240 +1,173 @@
-// The Forge's drawing: a pixel-art workshop on one 640 × 400 canvas, one android per card. No React here.
+// The Forge's drawing: one hero per card on a night roof, on one canvas. No React here.
 import { houseKey, houseMoves } from './queue-layout.js';
-import { FORGE_CAST, FORGE_COLOURS, FORGE_FPS, FORGE_POST, FORGE_ROWS, FORGE_SEATS, forgeHash, forgeProject } from './forge-layout.js';
+import { forgeHash, forgeProject } from './forge-layout.js';
+import { AURA, auraOf, auraOfFrame, heroOf, heroSheet } from './forge-art.js';
+import { forgeDecor } from './forge-decor.js';
 
-const forgeRnd = i => (Math.sin(i * 127.1) * 43758.5453 % 1 + 1) % 1;
-// The drawing and the movement: androids walk from where they are to where the last reading puts them.
+const NO_PROJECT = '#a39cc4', CYAN = '#6ff2ff', INK = '#0b0918', FIGHT = 3.6;
+const rnd = i => (Math.sin(i * 127.1) * 43758.5453 % 1 + 1) % 1;
+// What a hero and its drone do along one fight (0 to 1): the hero's frame, the drone's.
+const HERO = p => p < .45 ? 0 : p < .58 ? 4 : p < .72 ? 5 : p < .82 ? 6 : p < .9 ? 7 : 0;
+const DRONE = (p, t) => p < .45 ? (t * 9 | 0) % 3 : p < .6 ? 3 : p < .66 ? 4 : p < .72 ? 5 : p < .8 ? 6 : p < .88 ? 7 : -1;
+
 export function forgeStage(canvas, root) {
-  const main = canvas.getContext('2d'), actors = new Map(), tints = new Map(), rnd = forgeRnd;
-  let g = main, art = null, picked = null, colours = new Map(), previous = null, chips = [], frame = 0, last = 0, seen = true;
-  const R = (x,y,w,ht,fill) => { g.fillStyle = fill; g.fillRect(Math.round(x),Math.round(y),w,ht); };
-  const O = (x,y,r,fill) => { for (let j = -r; j <= r; j++) { const w = Math.round(Math.sqrt(r * r - j * j)); R(x - w,y + j,w * 2,1,fill); } };
-  // The decor that never moves, drawn once.
-  function paintDecor() {
-    R(0,0,640,400,'#140f22');
-    for (let ty = 96; ty < 400; ty += 32) for (let tx = 0; tx < 640; tx += 32) {
-      const k = rnd(tx * 7 + ty);
-      R(tx,ty,32,32,['#2c2250','#2f2454','#2a204c'][k * 3 | 0]); R(tx,ty,32,1,'#41326e'); R(tx,ty,1,32,'#3a2c63'); R(tx + 31,ty,1,32,'#1d1638'); R(tx,ty + 31,32,1,'#1d1638');
-      for (const [a,d] of [[3,3],[27,3],[3,27],[27,27]]) { R(tx + a,ty + d,2,2,'#1d1638'); R(tx + a,ty + d,1,1,'#584694'); }
-      if (k > .8) { R(tx + 9,ty + 12,8,1,'#1d1638'); R(tx + 16,ty + 13,5,1,'#1d1638'); R(tx + 20,ty + 14,1,5,'#1d1638'); }
-      for (let s = 0; s < 6; s++) R(tx + rnd(tx + ty + s) * 30,ty + rnd(tx * 3 + s) * 30,1,1,'#3d2f6b');
-    }
-    for (let x = 0; x < 640; x += 8) {
-      const ht = 84 + rnd(x) * 20 | 0;
-      R(x,0,8,ht,'#1c1434'); R(x,ht - 10,8,7,'#3a2b62'); R(x + 1,ht - 12,6,2,'#55408a'); R(x,ht - 3,8,4,'#120d24');
-      for (let s = 0; s < 9; s++) R(x + rnd(x + s) * 7,rnd(x * 5 + s) * (ht - 14),2 + rnd(s + x) * 4 | 0,2,['#261b46','#2e2254','#150f2a'][s % 3]);
-    }
-    for (const [x,y] of [[20,70],[178,62],[332,74],[470,58]]) for (const [dx,ht] of [[0,26],[7,38],[15,22]]) {
-      R(x + dx,y + 24 - ht,7,ht,'#5d8f1e'); R(x + dx + 1,y + 21 - ht,4,3,'#b6ff3b'); R(x + dx + 1,y + 24 - ht,2,ht,'#d9ff8a'); R(x + dx + 5,y + 24 - ht,2,ht,'#3d6312');
-    }
-    R(0,30,480,9,'#4a4368'); R(0,30,480,2,'#8a83ad'); R(0,37,480,2,'#2a2542');
-    for (let x = 14; x < 480; x += 56) { R(x,28,7,13,'#6c648f'); R(x + 1,28,2,13,'#aaa3c9'); }
-    // The furnace.
-    R(222,20,76,84,'#4a2c3a'); R(226,16,68,6,'#6a4050');
-    for (let ry = 24; ry < 100; ry += 10) for (let rx = 224; rx < 280; rx += 18) { const o = ((ry / 10) % 2) * 9; R(rx + o,ry,16,8,'#5c3646'); R(rx + o,ry,16,2,'#7a4a5a'); }
-    R(238,58,44,46,'#160a10'); R(234,54,52,6,'#8a8fa8');
-    // Outside: the cave mouth, the sky, the mountains and the cliff the water falls from.
-    g.save(); g.beginPath(); g.moveTo(496,400); g.lineTo(496,150); g.quadraticCurveTo(505,30,590,16); g.lineTo(640,12); g.lineTo(640,400); g.clip();
-    ['#4a3f86','#6a4a8e','#9a5f8c','#d17f70','#eea65e','#f8cc75','#fbe39a'].forEach((f,i) => R(490,i * 30,150,31,f)); O(604,150,16,'#fff3c4');
-    for (const [x,y] of [[540,70],[600,50]]) { O(x,y,6,'#fbe3c4'); O(x + 9,y + 2,5,'#fbe3c4'); O(x - 9,y + 3,4,'#fbe3c4'); }
-    for (let x = 490; x < 640; x++) { R(x,186 - Math.abs((x % 80) - 40),1,220,'#8a5a86'); R(x,226 - Math.abs(((x + 30) % 56) - 28),1,180,'#5c3d72'); }
-    for (let x = 490; x < 640; x += 7) { const ht = 10 + rnd(x) * 14 | 0; for (let j = 0; j < ht; j += 3) R(x - j / 4,262 - ht + j,1 + j / 2,3,'#2f4a3a'); }
-    R(490,262,150,140,'#33285a');
-    R(586,150,54,200,'#4d3a6e'); for (let s = 0; s < 90; s++) R(588 + rnd(s) * 48,156 + rnd(s + 9) * 190,8,3,s % 3 ? '#65508a' : '#33264f');
-    R(584,144,56,10,'#5f9a2a'); for (let x = 586; x < 640; x += 5) R(x,150,3,4 + rnd(x) * 8,'#5f9a2a'); R(584,144,56,3,'#8fd92a');
-    g.restore();
-    g.strokeStyle = '#120d24'; g.lineWidth = 22; g.beginPath(); g.moveTo(492,286); g.lineTo(494,150); g.quadraticCurveTo(505,30,590,14); g.lineTo(650,8); g.stroke();
-    g.strokeStyle = '#3a2b62'; g.lineWidth = 12; g.stroke();
-    for (let s = 0; s < 34; s++) { const u = s / 34, x = u < .4 ? 492 + u * 5 : 494 + (u - .4) * 240, y = u < .4 ? 286 - u * 340 : 150 - Math.sin((u - .4) * 2.6) * 136; O(x + (rnd(s) - .5) * 10,y + (rnd(s + 3) - .5) * 8,3 + rnd(s + 7) * 4 | 0,s % 2 ? '#4d3a7c' : '#2a1f4a'); }
-    // The bridge out.
-    R(472,296,168,26,'#5a4470'); for (let x = 472; x < 640; x += 14) { R(x,296,12,26,'#7a5a6a'); R(x,296,12,3,'#a8808a'); R(x + 5,302,2,2,'#2a1f3a'); R(x + 5,314,2,2,'#2a1f3a'); }
-    for (let x = 478; x < 640; x += 28) { R(x,274,4,24,'#3a2b4a'); R(x,274,4,2,'#a8808a'); R(x,318,4,16,'#3a2b4a'); }
-    R(472,278,168,3,'#c2905a'); R(472,322,168,6,'#2a1f3a');
-    // Waiting for a desk: the rope at the entrance. Waiting for the owner: the yellow floor. Stopped: the dull mat.
-    R(8,368,208,6,'#201840'); for (let x = 10; x < 216; x += 40) { R(x,366,4,18,'#8a83ad'); R(x - 1,364,6,4,'#ffd45a'); } R(12,370,200,3,'#c2455a');
-    R(232,330,156,48,'#7a5a18'); R(235,333,150,42,'#a57c1e'); for (let x = 240; x < 380; x += 12) R(x,337,6,34,'#b98d28');
-    R(394,336,112,42,'#1d1638'); R(397,339,106,36,'#3a3160'); for (let x = 402; x < 498; x += 16) R(x,342,2,30,'#2a2247');
-  }
-  const pose = Object.assign(document.createElement('canvas'),{width:96,height:88}).getContext('2d');
-  const decor = document.createElement('canvas'); decor.width = 640; decor.height = 400;
-  g = decor.getContext('2d'); paintDecor(); g = main;
-  // The machine of a station; t stands still when nobody works there.
-  function station(x, y, job, t) {
-    R(x + 24,y + 52,44,6,'rgba(0,0,0,.35)');
-    if (job === 0) {
-      R(x + 34,y + 36,26,7,'#aab0c8'); R(x + 34,y + 36,26,2,'#e4e8f8'); R(x + 28,y + 37,8,4,'#8a90a8'); R(x + 40,y + 43,14,9,'#666c86'); R(x + 36,y + 50,22,6,'#8a90a8');
-      R(x + 44,y + 33,10,3,(t * 4 | 0) % 2 ? '#ffd45a' : '#ff7a2b');
-      const hit = (t * 10) % 12;
-      if (hit >= 6 && hit < 9.5) for (let k = 0; k < 14; k++) { const a = (hit - 6) / 3.5, d = rnd(k) * 3.14; R(x + 48 + Math.cos(d) * a * 24,y + 33 - Math.sin(d) * a * 20,2,2,k % 2 ? '#fff2b0' : '#ffa23b'); }
-    } else if (job === 1) {
-      R(x + 30,y + 40,38,14,'#4a4368'); R(x + 30,y + 40,38,3,'#8a83ad'); R(x + 34,y + 32,30,8,'#7d86a8'); R(x + 36,y + 34,4,4,'#3b415c'); R(x + 56,y + 34,4,4,'#3b415c');
-      O(x + 42,y + 30,(t * 20 | 0) % 3 + 2,'rgba(150,235,255,.55)');
-      for (let k = 0; k < 16; k++) { const a = (t * 1.6 + k / 16) % 1; R(x + 42 + (rnd(k) - .5) * 40 * a,y + 30 - Math.sin(a * 3.14) * 20 * rnd(k + 3) + a * 14,2,2,a < .5 ? '#f0ffff' : '#5fd4f5'); }
-    } else if (job === 2) {
-      R(x + 32,y + 44,36,10,'#3a3160'); R(x + 32,y + 44,36,3,'#6c5aa8'); R(x + 44,y + 52,12,6,'#2a2247');
-      R(x + 34,y + 10,32,34,'rgba(110,255,190,.14)'); R(x + 34,y + 10,32,1,'#7dffc0');
-      for (let k = 0; k < 6; k++) R(x + 37,y + 14 + k * 5,6 + ((k * 7 + (t * 5 | 0)) % 20),2,'#7dffc0');
-      R(x + 34,y + 10 + (t * 30 % 34),32,1,'#e0fff0');
-    } else if (job === 4) {
-      R(x + 36,y + 40,24,14,'#4a4368'); R(x + 36,y + 40,24,2,'#8a83ad'); O(x + 48,y + 34,11,'#8a83ad'); O(x + 48,y + 34,8,'#c9cbe0');
-      for (let k = 0; k < 4; k++) { const a = t * 9 + k * 1.57; R(x + 47 + Math.cos(a) * 6,y + 33 + Math.sin(a) * 6,2,2,'#6c648f'); }
-      O(x + 48,y + 34,2,'#2a2247');
-      for (let k = 0; k < 16; k++) { const u = (t * 2.2 + rnd(k)) % 1; R(x + 38 - u * 22 * rnd(k + 2),y + 28 - Math.sin(u * 2.6) * 18 * rnd(k + 4) + u * 12,2,2,u < .4 ? '#fff2b0' : '#ff9a2b'); }
-    } else if (job === 5) {
-      R(x + 38,y + 18,34,28,'#1d3f7a'); R(x + 38,y + 18,34,2,'#7fb4ff'); R(x + 42,y + 24,14,1,'#a9d0ff'); R(x + 42,y + 24,1,14,'#a9d0ff'); R(x + 42,y + 38,24,1,'#a9d0ff'); O(x + 62,y + 30,5,'#a9d0ff'); O(x + 62,y + 30,4,'#1d3f7a');
-      R(x + 42 + (t * 9 % 26),y + 21,2,22,'#e0f0ff'); R(x + 42,y + 46,3,10,'#3a3160'); R(x + 65,y + 46,3,10,'#3a3160');
+  const g = canvas.getContext('2d',{alpha:false}), actors = new Map();
+  let art = null, layout = null, decor = null, decorKey = '', shut = [], picked = null, colours = new Map(), previous = null, nodes = [], spare = 0, frame = 0, last = 0, seen = true;
+  // One layout pixel is two canvas pixels; everything drawn by hand sits on whole layout pixels.
+  const R = (x,y,w,h,fill) => { g.fillStyle = fill; g.fillRect(Math.round(x),Math.round(y),w,h); };
+  const ring = (x,y,rx,ry,fill,size = 1,from = 0,to = 1) => { const n = Math.ceil((rx + ry) * 3.2); for (let i = Math.floor(n * from); i < n * to; i++) { const a = i / n * Math.PI * 2; R(x + Math.cos(a) * rx - size / 2,y + Math.sin(a) * ry - size / 2,size,size,fill); } };
+
+  const colourOf = a => a.project ? colours.get(a.project) || NO_PROJECT : NO_PROJECT;
+  const fights = a => a.kind === 'work' && !a.path.length && !a.vanish && !a.item.stale && a.item.activity !== 'idle';
+  const alphaOf = a => (picked != null && a.project !== picked ? .16 : 1) * (a.kind === 'scheduled' && !a.path.length ? .5 : 1);
+
+  // The strike of each hero, from its place towards the drone. `p` goes from 0 to 1.
+  function strike(a, p, to) {
+    const {x,y,dir,scale:s} = a, at = (dx,dy) => [x + dir * dx * s,y + dy * s];
+    if (a.hero === 'haiku') {
+      for (let i = 0; i < 3; i++) ring(x,y - 4 - i * 5 * s,(24 - i * 4) * s,(7 - i) * s,i ? CYAN : '#e9ffff',i ? 1 : 2,(p * 1.3 + i * .3) % 1,(p * 1.3 + i * .3) % 1 + .5);
+    } else if (a.hero === 'sonnet') {
+      const [cx,cy] = at(8,-26);
+      for (let i = 0; i < 46; i++) { const u = i / 46, b = -1.5 + u * 2.7; if (u > p * 1.6 || u < p * 1.6 - .95) continue; const thick = Math.sin(u * Math.PI) * 6 * s; for (let r = 0; r < thick + 1; r++) R(cx + dir * Math.cos(b) * (31 * s - r),cy + Math.sin(b) * (27 * s - r),1.5,1.5,r < 1 || r > thick - 1 ? '#38c8ff' : '#f2ffff'); }
+    } else if (a.hero === 'opus') {
+      const [hx,hy] = at(17,-36);
+      for (let k = -1; k <= 1; k++) for (let i = 0; i < 16; i++) { const u = i / 15; if (u > p * 3) break; R(hx + (to.x - hx) * u,hy + (to.y - hy) * u + k * 5 * Math.sin(u * Math.PI),2,k ? 1 : 2,k ? '#8f9dff' : '#eafcff'); }
+      if (p > .25) { ring(to.x,to.y,12 * s,12 * s,'#a878ff',1.5); ring(to.x,to.y,(9 + p * 2) * s,(9 + p * 2) * s,'#6f4dff',1); }
+    } else if (a.hero === 'gpt') {
+      const [mx,my] = at(26,-46), n = p < .6 ? 9 - p * 6 : 0;
+      for (let i = 0; i < n; i++) R(mx + dir * i * 1.4 - 1,my - (n - i) / 2.4,2,Math.max(1,(n - i) / 1.2),i < 3 ? '#fff3c0' : i < 6 ? '#ffc53d' : '#ff7a18');
+      for (let i = 0; i < 9; i++) { const u = i / 8; if (Math.abs(u - p * 1.8) < .3) R(mx + (to.x - mx) * u,my + (to.y - my) * u,3,1.5,'#ffd98a'); }
     } else {
-      const paint = FORGE_COLOURS[(t / 4 | 0) % 6], old = FORGE_COLOURS[((t / 4 | 0) + 5) % 6], u = (t / 4) % 1;
-      R(x + 34,y - 2,36,58,'rgba(140,210,255,.16)'); R(x + 34,y - 2,36,2,'#aaa3c9'); R(x + 34,y - 2,2,58,'#6c648f'); R(x + 68,y - 2,2,58,'#6c648f'); R(x + 51,y,2,12,'#8a90a8');
-      R(x + 45,y + 12,14,26,'#140f22'); R(x + 46,y + 13,12,24,old); R(x + 46,y + 13,12,24 * u | 0,paint); R(x + 48,y + 14,2,22,'rgba(255,255,255,.5)');
-      g.save(); g.globalAlpha *= .5; for (let k = 0; k < 14; k++) { const q = (t * 1.5 + k / 14) % 1; O(x + 30 + q * 18,y + 24 + (rnd(k) - .5) * 22 * q,1 + q * 3 | 0,paint); } g.restore();
+      const [cx,cy] = at(33,-30);
+      for (let i = 0; i < 2; i++) { const q = p - i * .25; if (q > 0) ring(cx,cy,(4 + q * 13) * s,(5 + q * 17) * s,i ? '#8f9dff' : CYAN,i ? 1 : 2); }
     }
   }
-  function gear(x, y, r, a, fill) { for (let k = 0; k < 8; k++) { const b = a + k * .785; R(x + Math.cos(b) * r - 3,y + Math.sin(b) * r - 3,6,6,fill); } O(x,y,r,fill); O(x,y,r * .55 | 0,'#2a2247'); O(x,y,3,'#aaa3c9'); }
-  // Gears, fire, smoke, waterfall, birds, conveyor and drone.
-  function scenery(t) {
-    gear(112,58,18,t,'#6c648f'); gear(140,80,11,-t * 1.6 + .4,'#8a83ad'); gear(404,66,16,-t,'#6c648f');
-    for (let k = 0; k < 22; k++) { const u = (t * 1.4 + rnd(k)) % 1, ht = 28 * (1 - u); R(242 + rnd(k + 5) * 34 + Math.sin(t * 6 + k) * 2,104 - u * 38 - ht / 4,4,ht / 3 + 2,u < .35 ? '#fff0a8' : u < .65 ? '#ffa23b' : '#e0453a'); }
-    g.fillStyle = `rgba(255,140,50,${.1 + Math.sin(t * 9) * .02 + Math.sin(t * 5) * .02})`; g.beginPath(); g.ellipse(260,112,74,30,0,0,7); g.fill();
-    for (let k = 0; k < 10; k++) { const u = (t * .35 + k / 10) % 1; O(452 + Math.sin(k + t) * 6,96 - u * 62,3 + u * 9 | 0,`rgba(220,215,240,${.28 * (1 - u)})`); }
-    for (let x = 0; x < 18; x++) { R(592 + x,152,1,208,x % 4 ? '#4aa8d8' : '#7cc8ea'); for (let k = 0; k < 5; k++) R(592 + x,152 + (k * 43 + t * 120 + rnd(x) * 60) % 200,1,7 + rnd(x + k) * 8,'#e8f8ff'); }
-    R(590,150,22,4,'#e8f8ff'); R(512,362,128,38,'#2f7fb4');
-    for (let k = 0; k < 16; k++) { const u = (t * .5 + rnd(k)) % 1; R(601 + (k % 2 ? 1 : -1) * u * 70,366 + rnd(k + 2) * 30,10 * (1 - u) + 2 | 0,2,'#bfe8fa'); }
-    for (let k = 0; k < 20; k++) { const u = (t * .9 + rnd(k)) % 1; O(601 + (rnd(k + 7) - .5) * 40,364 - u * 22,2 + (1 - u) * 4 | 0,`rgba(235,250,255,${.75 * (1 - u)})`); }
-    g.drawImage(decor,472,272,168,62,472,272,168,62);
-    for (let x = 0; x < 18; x += 3) R(592 + x,328 + (t * 90 + x * 7) % 28,2,6,'#e8f8ff');
-    for (let k = 0; k < 3; k++) { const x = 520 + ((t * 14 + k * 40) % 120), y = 60 + k * 22 + Math.sin(t + k) * 5, flap = (t * 5 + k | 0) % 2 ? -3 : 3; R(x,y,3,2,'#3a2b52'); R(x - 4,y + flap,4,2,'#3a2b52'); R(x + 3,y + flap,4,2,'#3a2b52'); }
-    R(0,286,470,12,'#161128'); R(0,286,470,2,'#6c648f'); R(0,296,470,2,'#4a4368');
-    for (let x = 0; x < 466; x += 14) { const p = x + (t * 22 % 14); R(p,289,3,6,'#8fd92a'); R(p + 3,291,2,2,'#8fd92a'); }
-    const x = (t * 40 % 720) - 40, y = 108 + Math.sin(t * 3) * 6 | 0;
-    R(x,y,20,10,'#c9cbe0'); R(x,y,20,3,'#f0f2ff'); R(x + 13,y + 4,5,4,(t * 3 | 0) % 2 ? '#ff6b6b' : '#7a2a36'); R(x + 5,y + 10,10,6,'#8fd92a');
-    for (const o of [-6,16]) { const blade = (t * 20 | 0) % 2 ? 12 : 5; R(x + o + 5 - blade / 2,y - 4,blade,2,'#fff'); R(x + o + 4,y - 3,2,4,'#666a8c'); }
-  }
-  // The sheet filled with one colour, drawn one pixel around the sprite: the outline of its project.
-  function tint(cast, colour) {
-    const key = cast + colour;
-    if (!tints.has(key)) {
-      const sheet = art[cast], copy = document.createElement('canvas'); copy.width = sheet.width; copy.height = sheet.height;
-      const z = copy.getContext('2d'); z.drawImage(sheet,0,0); z.globalCompositeOperation = 'source-in'; z.fillStyle = colour; z.fillRect(0,0,copy.width,copy.height);
-      tints.set(key,copy);
+  // Opus is always surrounded by her screens: those behind her first, the others once she is drawn.
+  function screens(a, t, front) {
+    for (let i = 0; i < 4; i++) {
+      const b = t * .7 + a.phase * 6 + i * Math.PI / 2, near = Math.sin(b); if (near > 0 !== front) continue;
+      const w = near > 0 ? 9 : 7, h = near > 0 ? 7 : 5, x = Math.round(a.x + Math.cos(b) * 25 * a.scale - w / 2), y = Math.round(a.y - 34 * a.scale + near * 8 - h / 2);
+      R(x,y,w,h,'#0d3550'); R(x,y,w,1,CYAN); R(x,y + h - 1,w,1,'#2f9fc4'); R(x,y,1,h,'#2f9fc4'); R(x + w - 1,y,1,h,'#2f9fc4'); R(x + 2,y + 2,w - 4 - (i + (t | 0)) % 3,1,CYAN); if (h > 5) R(x + 2,y + 4,w - 5,1,'#4cc4e6');
     }
-    return tints.get(key);
   }
-  const alphaOf = a => (picked != null && a.project !== picked ? .18 : 1) * (a.kind === 'blocked' && !a.path.length ? .55 : 1);
-  const busy = a => a.kind === 'work' && !a.item.stale && a.item.activity !== 'idle';
-  function android(a, t) {
-    const here = !a.path.length, colour = colours.get(a.project) || FORGE_COLOURS[0], courier = a.cast === 2, working = here && busy(a), pacing = working && courier;
-    let row = 2, fps = 5, flip = a.kind === 'mine' || a.kind === 'blocked', load = false;
-    if (!here) { row = a.run && courier ? 1 : 0; fps = a.run ? 20 : 13; flip = a.left; load = a.run; }
-    else if (pacing) { row = 0; fps = 11; flip = a.back; load = !a.back; }
-    else if (working) { row = 1; fps = FORGE_FPS[a.cast]; }
-    const cx = Math.round(a.x), fy = Math.round(a.y), f = ((t + a.phase) * fps | 0) % 12;
+  function lightning(a, t) {
+    const beat = Math.floor(t * 3 + a.phase * 9);
+    for (let k = 0; k < 2; k++) {
+      let x = a.x + (k ? 1 : -1) * (13 + rnd(beat + k) * 6) * a.scale, y = a.y - 58 * a.scale;
+      for (let i = 0; i < 6; i++) { const nx = x + (rnd(beat * 3 + k * 7 + i) - .5) * 13, ny = y + 9 * a.scale; for (let j = 0; j <= 6; j++) R(x + (nx - x) * j / 6,y + (ny - y) * j / 6,1,2,i % 2 ? '#ffd9e2' : '#ffffff'); x = nx; y = ny; }
+    }
+  }
+  const sign = (a, fill, ink) => { const x = Math.round(a.x + 13 * a.scale), y = Math.round(a.y - 50 * a.scale) - 8; R(x - 1,y - 1,14,16,INK); R(x,y,12,14,fill); return (dx,dy,w,h) => R(x + dx,y + dy,w,h,ink); };
+
+  function hero(a, t) {
+    const here = !a.path.length, fighting = fights(a), p = fighting ? (t / FIGHT + a.phase) % 1 : 0, {dir,scale:s} = a, floats = a.hero === 'opus';
+    let pose = fighting ? HERO(p) : 0, flip = here ? dir < 0 : a.left, dx = 0;
+    if (!here) pose = floats ? 2 + (t * 5 | 0) % 2 : 1 + (t * (a.run ? 13 : 9) | 0) % 3;
+    else if (fighting && a.hero === 'haiku' && p < .42) { dx = Math.sin(p / .42 * Math.PI * 2) * 5; pose = 1 + (t * 7 | 0) % 3; flip = Math.cos(p / .42 * Math.PI * 2) * dir < 0; }
+    const grey = a.kind === 'blocked' && here, x = Math.round(a.x + dx), lift = floats ? Math.round(4 + Math.sin(t * 1.7 + a.phase * 9) * 2) : here && !fighting && a.kind !== 'blocked' && Math.sin(t * 2.4 + a.phase * 20) > .3 ? .5 : 0, y = Math.round(a.y) + 1 - lift;
+    const sheet = heroSheet(art,a.hero,grey ? '#7d7a90' : colourOf(a),s), level = a.kind === 'scheduled' || grey ? 0 : auraOf(a.item);
     g.save(); g.globalAlpha = alphaOf(a);
-    g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(cx,fy,17,5,0,0,7); g.fill();
-    g.strokeStyle = colour; g.lineWidth = 2; g.beginPath(); g.ellipse(cx,fy,16,5,0,0,7); g.stroke();
-    if (working && (a.cast === 1 || a.cast === 5)) { R(cx - 13,fy - 24,20,5,'#6c5aa8'); R(cx - 9,fy - 19,4,17,'#3a3160'); R(cx + 1,fy - 19,4,17,'#3a3160'); }
-    // Body and outline are put together first, so a faded android does not turn into its project's colour.
-    const scene = g; g = pose; g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,96,88); g.translate(48,8); if (flip) g.scale(-1,1);
-    if (art) {
-      const outline = tint(a.cast,colour);
-      for (const [ox,oy] of [[1,0],[-1,0],[0,1],[0,-1]]) g.drawImage(outline,f * 80,row * 80,80,80,-40 + ox,oy,80,80);
-      g.drawImage(art[a.cast],f * 80,row * 80,80,80,-40,0,80,80);
-    }
-    // The crate carried out.
-    if (load) { R(-15,22,9,17,'#140f22'); R(-14,23,7,15,'#8fd92a'); R(-13,25,2,11,'#d9ff8a'); R(-15,22,9,2,'#aab0c8'); }
-    g = scene; g.drawImage(pose.canvas,cx - 48,fy - 81);
+    g.fillStyle = 'rgba(4,3,12,.6)'; g.beginPath(); g.ellipse(x,a.y,15 * s,4.5 * s,0,0,7); g.fill(); ring(x,a.y,16 * s,5 * s,colourOf(a),1.5);
+    if (floats && fighting) screens(a,t,false);
+    // The body and its flames are mirrored together; the flames stay behind.
+    g.save(); g.translate(x,y); if (flip) g.scale(-1,1);
+    // Flames not yet drawn are made a few at a time, so that no frame waits for all of them.
+    if (a.burns !== sheet) { a.burns = sheet; a.flames = null; }
+    if (level) { const began = performance.now(), flames = auraOfFrame(sheet,pose,level,(t * 7 + a.phase * 5 | 0) % 3,!a.under,spare > 0 || !a.flames); spare -= performance.now() - began; if (flames) a.flames = flames; if (a.flames) g.drawImage(a.flames,-sheet.w / 4 - AURA.left,-sheet.h / 2 - AURA.top); }
+    if (grey) g.filter = 'brightness(.78) saturate(.4)';
+    g.drawImage(sheet.canvas,pose * sheet.w,0,sheet.w,sheet.h,-sheet.w / 4,-sheet.h / 2,sheet.w / 2,sheet.h / 2);
     g.restore();
-    // Only the owner's cards call, with the bouncing « ! ».
-    if (a.kind === 'mine' && here && !a.vanish) {
-      const b = Math.sin(t * 4 + a.phase * 7) * 3 | 0;
-      g.save(); g.globalAlpha = alphaOf(a);
-      R(cx - 8,fy - 94 + b,16,20,'#140f22'); R(cx - 6,fy - 92 + b,12,16,'#ffd45a'); R(cx - 1,fy - 89 + b,3,7,'#140f22'); R(cx - 1,fy - 80 + b,3,3,'#140f22');
-      g.restore();
+    if (level === 3) lightning(a,t);
+    if (level) for (let i = 0; i < level * 2; i++) { const u = (t * .5 + rnd(i + a.phase * 50)) % 1; R(x + (rnd(i * 3 + a.phase * 9) - .5) * 38 * s,y - 12 - u * (34 + level * 9) * s,1,u < .5 ? 2 : 1,level === 3 ? '#ff7a8a' : '#ffd84a'); }
+    if (floats && fighting) screens(a,t,true);
+    // The parcel of a delivery.
+    if (a.run) { const bx = x + (flip ? -15 : 7), by = y - 22 * s; R(bx - 1,by - 1,11,10,INK); R(bx,by,9,8,'#ffd98a'); R(bx + 4,by,1.5,8,'#3ddc97'); R(bx,by,9,1,'#fff6da'); }
+    if (fighting) fight(a,t,p);
+    if (here && !a.vanish) state(a,t,y);
+    g.restore();
+  }
+  // The drone in front of a hero at work: it hovers, dives, breaks, and another one comes.
+  function fight(a, t, p) {
+    const {x,y,dir,scale:s} = a, high = a.hero === 'gpt' ? 45 : a.hero === 'opus' ? 38 : 31, q = p > .92 ? p - 1 : p, enter = Math.min(1,(q + .08) / .16);
+    const to = {x:x + dir * (37 - (p > .45 && p < .6 ? (p - .45) * 30 : 0)) * s,y:y - high * s - (1 - enter) * 34 + (p < .6 || p > .9 ? Math.sin(t * 3.1 + a.phase * 20) * 2 : (p - .6) * 24)}, shape = p > .92 ? (t * 9 | 0) % 3 : DRONE(p,t);
+    if (shape >= 0) {
+      g.save(); g.globalAlpha *= shape === 7 ? .6 : Math.max(.15,enter); g.translate(Math.round(to.x),Math.round(to.y)); if (dir < 0) g.scale(-1,1);
+      g.drawImage(art.drone,shape * 72,0,72,60,-18 * s,-15 * s,36 * s,30 * s); g.restore();
+    }
+    if (p >= .57 && p < .73) strike(a,(p - .57) / .16,to);
+  }
+  // What a card that is not fighting says: it waits on the owner, it is blocked, it sleeps, it gives no news.
+  function state(a, t, y) {
+    if (a.kind === 'mine' || a.kind === 'work' && a.item.stale) {
+      const jump = a.kind === 'mine' ? Math.max(0,Math.sin(t * 3 + a.phase * 9)) * 3 : 0; g.save(); g.translate(0,-Math.round(jump));
+      const ink = sign(a,'#ffc53d',INK); if (a.kind === 'mine') { ink(5,2,2,6); ink(5,10,2,2); } else { ink(3,2,6,2); ink(7,4,2,3); ink(5,7,2,2); ink(5,10,2,2); } g.restore();
+    } else if (a.kind === 'blocked') {
+      const w = 17 * a.scale; for (let i = 0; i < 4; i++) { const x = a.x - w + i * w * 2 / 3; R(x,a.y - 44 * a.scale,1.5,46 * a.scale,(t * 1.5 + i | 0) % 4 ? '#ff3b4e' : '#ff8a96'); }
+      R(a.x - w - 2,a.y - 45 * a.scale,w * 2 + 5,2,'#8d1f35'); R(a.x - w - 2,a.y + 2,w * 2 + 5,2,'#8d1f35');
+      const x = Math.round(a.x + 15 * a.scale), sy = Math.round(a.y - 47 * a.scale); for (let j = -7; j <= 7; j++) { const w = Math.round(Math.sqrt(52 - j * j)); if (w) R(x - w,sy + j,w * 2,1,'#ff3b4e'); } R(x - 4,sy - 1,8,3,'#fff');
+    } else if (a.kind === 'scheduled') for (let i = 0; i < 2; i++) {
+      const u = (t * .28 + a.phase * 3 + i * .5) % 1, x = Math.round(a.x + 11 + u * 6), zy = Math.round(y - 38 * a.scale - u * 12); g.globalAlpha = Math.sin(u * Math.PI) * .95; for (const [dx,dy,w] of [[0,0,5],[3,1,1],[2,2,1],[1,3,1],[0,4,5]]) R(x + dx,zy + dy,w,1,'#c9ccff');
     }
   }
   function draw(t) {
-    g.drawImage(decor,0,0); scenery(t);
-    const floor = [];
-    actors.forEach(a => {
-      const post = a.kind === 'work' && !a.vanish && FORGE_POST[a.cast];
-      if (post) { const seat = FORGE_SEATS[a.seat]; floor.push([seat.y,0,() => { g.save(); g.globalAlpha = alphaOf(a); station(seat.x + post[1],seat.y - 52,post[0],busy(a) && !a.path.length ? t + a.phase : 0); g.restore(); }]); }
-      floor.push([a.y,1,() => android(a,t)]);
-    });
-    floor.sort((a,b) => a[0] - b[0] || a[1] - b[1]).forEach(part => part[2]());
-    // Fireflies, above everyone.
-    for (let k = 0; k < 44; k++) { const s = 8 + k % 5 * 5; R((rnd(k) * 480 + t * 7 + Math.sin(t + k) * 6) % 480,400 - (rnd(k + 1) * 400 + t * s) % 390,k % 7 ? 1 : 2,k % 7 ? 1 : 2,k % 3 ? '#b6ff3b' : '#ffd45a'); }
+    g.setTransform(1,0,0,1,0,0); g.drawImage(decor,0,0); g.scale(2,2); g.imageSmoothingEnabled = false;
+    const {width:W,height:H} = layout; spare = 6;
+    for (let i = 0; i < Math.min(40,W / 16); i++) { const u = (t * (.9 + rnd(i) * .5) + rnd(i + 7)) % 1; g.fillStyle = 'rgba(160,190,255,.15)'; g.fillRect(rnd(i + 20) * W - u * 14,u * H,.5,7); }
+    shut.forEach(({x,y,scale:s}) => { g.globalAlpha = .75; g.drawImage(art.props,6 * 108,0,108,108,Math.round(x - 21 * s),Math.round(y + 5 - 42 * s),42 * s,42 * s); g.globalAlpha = 1; });
+    Array.from(actors.values()).sort((a,b) => a.y - b.y || a.x - b.x).forEach(a => hero(a,t));
   }
-  // Along the floor when the height does not change, else through the aisle above the conveyor.
-  const way = (from, to) => Math.abs(from.y - to.y) < 2 ? [{x:to.x,y:to.y}] : [{x:from.x,y:282},{x:to.x,y:282},{x:to.x,y:to.y}];
+
   const length = (from, path) => path.reduce((sum,p,i) => sum + Math.hypot(p.x - (i ? path[i - 1] : from).x,p.y - (i ? path[i - 1] : from).y),0);
-  function send(a, path, speed, run) { a.path = path; a.speed = Math.max(speed,length(a,path) / 5); a.run = !!run; a.pace = 0; a.back = false; }
-  // A new reading. The first one puts everybody in place; afterwards nobody jumps.
-  function update(house, layout, pick, palette) {
-    picked = pick; colours = palette; chips = layout.chips;
-    const first = !previous, moves = new Map((previous ? houseMoves(previous,house) : []).map(m => [m.key,m]));
-    previous = house;
+  function send(a, path, run) { a.path = path; a.run = !!run; a.speed = Math.max(run ? 150 : 90,length(a,path) / 5); }
+  const gate = (out, y) => layout.vertical ? {x:layout.width / 2,y:out ? layout.height + 60 : -12} : {x:out ? layout.width + 40 : -40,y:y ?? layout.height / 2};
+  // A new reading. The first one puts everybody in place, as does a new size; afterwards nobody jumps.
+  function update(house, next, closed, pick, palette) {
+    const resized = !layout || layout.width !== next.width || layout.height !== next.height, moves = new Map((previous ? houseMoves(previous,house) : []).map(m => [m.key,m]));
+    const still = !previous || resized; previous = house; layout = next; shut = closed; picked = pick; colours = palette;
+    if (resized) { canvas.width = next.width * 2; canvas.height = next.height * 2; }
+    const key = [next.width,next.height,next.seats.length,next.vertical,house.mine.length > 0].join(' '); if (key !== decorKey) { decorKey = key; decor = null; }
     layout.placed.forEach((to,key) => {
       let a = actors.get(key);
-      if (!a) {
-        const hash = forgeHash(key);
-        // Someone new comes in by the entrance, on the left.
-        a = {key,cast:hash % FORGE_CAST.length,phase:(hash % 97) / 40,x:first ? to.x : -30,y:to.y,home:null,path:[],pace:0};
-        actors.set(key,a);
-      }
-      const moved = !a.home || a.home.x !== to.x || a.home.y !== to.y;
-      Object.assign(a,{item:to.item,kind:to.kind,seat:to.seat,project:forgeProject(to.item),home:{x:to.x,y:to.y}});
-      if (a.vanish || moved) { a.vanish = false; if (first) { a.x = to.x; a.y = to.y; } else send(a,a.x < 0 && to.y < 282 ? [{x:8,y:282},{x:to.x,y:282},{x:to.x,y:to.y}] : way(a,to),90); }
+      if (!a) { a = {key,phase:forgeHash(key) % 997 / 997,...gate(false,to.y),path:[],home:null}; actors.set(key,a); }
+      const moved = !a.home || a.home.x !== to.x || a.home.y !== to.y || a.vanish;
+      Object.assign(a,{item:to.item,kind:to.kind,dir:to.dir,scale:to.scale,under:to.under,hero:heroOf(to.item),project:forgeProject(to.item),home:{x:to.x,y:to.y},vanish:false});
+      if (still) Object.assign(a,{x:to.x,y:to.y,path:[],run:false}); else if (moved) send(a,[a.home]);
     });
     actors.forEach((a,key) => {
       if (layout.placed.has(key) || a.vanish) return;
+      if (still) return void actors.delete(key);
       a.vanish = true;
-      const move = moves.get(key), to = move && move.to;
-      // Still waiting, only past the last place: to the « +N ».
-      const hidden = chips.find(chip => chip.items.some(item => houseKey(item) === key));
-      if (hidden) { a.kind = hidden.kind; send(a,way(a,{x:hidden.x,y:hidden.kind === 'work' ? FORGE_SEATS[0].y : FORGE_ROWS[hidden.kind].y}),90); }
-      else if (to === 'away' || to === 'scheduled') send(a,way(a,{x:-40,y:a.y}),90);
-      // Out over the bridge; a delivery runs, its crate in its arms.
-      else send(a,[{x:a.x,y:282},{x:462,y:282},{x:492,y:318},{x:680,y:318}],to === 'delivered' ? 150 : 90,to === 'delivered');
+      const to = moves.get(key)?.to, chip = layout.chips.find(c => c.items.some(item => houseKey(item) === key));
+      // Still here, only past the last place: to the « +N ». Otherwise out, by the entrance if it never started.
+      send(a,[chip ? {x:chip.x,y:chip.y + 18} : gate(to !== 'away',a.y)],to === 'delivered');
     });
+    nodes = Array.from(root.querySelectorAll('.forge-bot, .forge-logo')); follow();
   }
   function step(dt) {
     actors.forEach((a,key) => {
       let left = a.speed * dt;
       while (a.path.length && left > 0) {
-        const p = a.path[0], d = Math.hypot(p.x - a.x,p.y - a.y);
-        if (Math.abs(p.x - a.x) > .5) a.left = p.x < a.x;
+        const p = a.path[0], d = Math.hypot(p.x - a.x,p.y - a.y); if (Math.abs(p.x - a.x) > .5) a.left = p.x < a.x;
         if (d <= left) { a.x = p.x; a.y = p.y; left -= d; a.path.shift(); } else { a.x += (p.x - a.x) * left / d; a.y += (p.y - a.y) * left / d; left = 0; }
       }
-      if (a.path.length) return;
-      a.run = false;
-      if (a.vanish) return void actors.delete(key);
-      // The courier works on foot: to and fro in front of its station, shorter when the next one is taken.
-      if (a.cast === 2 && busy(a)) {
-        const seat = FORGE_SEATS[a.seat], next = Array.from(actors.values()).some(o => o !== a && o.kind === 'work' && FORGE_SEATS[o.seat] && FORGE_SEATS[o.seat].row === seat.row && FORGE_SEATS[o.seat].col === seat.col + 1);
-        const reach = next ? (canvas.clientWidth < 560 ? 4 : 20) : 40;
-        a.pace = Math.max(0,a.pace + (a.back ? -1 : 1) * 30 * dt);
-        if (a.pace >= reach) { a.back = true; a.pace = Math.max(reach,a.pace - 60 * dt); } else if (a.pace <= 0) a.back = false;
-        a.x = a.home.x + a.pace;
-      } else if (Math.abs(a.x - a.home.x) > .5) send(a,[{x:a.home.x,y:a.home.y}],40);
+      if (!a.path.length && a.vanish) actors.delete(key);
     });
   }
-  // Buttons and logos follow their android's feet.
+  // Buttons and project plates follow their hero's feet.
   function follow() {
-    let leaving = 0, walking = 0;
-    actors.forEach(a => { if (a.vanish) leaving++; else if (a.path.length) walking++; });
-    root.querySelectorAll('.forge-bot, .forge-logo').forEach(el => {
+    let leaving = 0, walking = 0; actors.forEach(a => { if (a.vanish) leaving++; else if (a.path.length) walking++; });
+    nodes.forEach(el => {
       const a = actors.get(el.dataset.key); if (!a) return;
-      const left = (a.x / 6.4).toFixed(2) + '%', top = (a.y / 4).toFixed(2) + '%';
-      if (el.style.left !== left) el.style.left = left;
-      if (el.style.top !== top) el.style.top = top;
+      const plate = el.classList.contains('forge-logo'), x = plate && !a.under ? a.x - a.dir * 15 : a.x, left = (x * layout.z).toFixed(1) + 'px', top = ((a.y + (plate ? a.under ? 7 : 5 : 3)) * layout.z).toFixed(1) + 'px';
+      if (el.style.left !== left) el.style.left = left; if (el.style.top !== top) el.style.top = top;
     });
     if (root.dataset.leaving !== String(leaving)) root.dataset.leaving = leaving;
     if (root.dataset.walking !== String(walking)) root.dataset.walking = walking;
   }
   const tick = now => {
-    frame = requestAnimationFrame(tick);
-    const dt = now - last; if (dt < 33) return; last = now;
-    step(Math.min(dt,100) / 1000); draw(now / 1000); follow();
+    frame = requestAnimationFrame(tick); const dt = now - last; if (dt < 33 || !layout) return; last = now;
+    step(Math.min(dt,100) / 1000); follow(); if (!art) return;
+    decor ||= forgeDecor(layout,art,previous.mine.length > 0); draw(now / 1000);
   };
   // The loop runs only while the drawing is on screen and the page visible.
   const run = () => {
@@ -245,8 +178,7 @@ export function forgeStage(canvas, root) {
   const watch = new IntersectionObserver(list => { seen = list[list.length - 1].isIntersecting; run(); });
   watch.observe(canvas); document.addEventListener('visibilitychange',run); run();
   return {
-    update:(...reading) => { update(...reading); follow(); },
-    art:images => { art = images; },
+    update, art:images => { art = images; },
     stop:() => { cancelAnimationFrame(frame); frame = 0; seen = false; watch.disconnect(); document.removeEventListener('visibilitychange',run); }
   };
 }
