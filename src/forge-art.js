@@ -1,43 +1,27 @@
-// The Forge's pictures: heroes in their project's colour and the flames around them.
-import haiku from './art/haiku.webp';
-import sonnet from './art/sonnet.webp';
-import opus from './art/opus.webp';
-import gpt from './art/gpt.webp';
-import other from './art/other.webp';
-import drone from './art/drone.webp';
-import props from './art/props.webp';
-import skyline from './art/skyline.webp';
-
-const HEROES = {haiku,sonnet,opus,gpt,other}, ART = {...HEROES,drone,props,skyline};
-export const heroOf = item => Object.hasOwn(HEROES,item.model) ? item.model : 'other';
+// The characters' pictures: decoded once per theme, in their project's colour, and the Forge's flames around them.
+const HEROES = ['haiku','sonnet','opus','gpt','other'];
+export const heroOf = item => HEROES.includes(item.model) ? item.model : 'other';
 export const auraOf = item => Math.max(0,Math.min(3,Math.floor(item.aura) || 0));
 
-// The middle of each hero's head in its 8 frames, from the feet, and the radius of the halo behind it, in layout pixels.
-export const HEADS = {
-  haiku:{r:14,at:[[7,-40],[8,-39],[9,-35],[9,-39],[6,-33],[7,-38],[5,-33],[7,-29]]},
-  sonnet:{r:14,at:[[6,-44],[10,-41],[8,-41],[9,-40],[9,-41],[7,-38],[7,-35],[6,-44]]},
-  opus:{r:14,at:[[3,-47],[4,-47],[19,-46],[23,-45],[4,-47],[6,-47],[12,-47],[5,-47]]},
-  gpt:{r:23,at:[[8,-42],[6,-42],[8,-43],[10,-42],[10,-38],[8,-37],[6,-42],[7,-42]]},
-  other:{r:18,at:[[4,-43],[5,-43],[4,-43],[5,-43],[9,-43],[7,-42],[10,-40],[4,-43]]}
-};
-
 // Decoded once. Sheets are 8 frames in a row, at two pixels per layout pixel.
-let loading = null;
-export const loadForgeArt = () => loading || (loading = Promise.all(Object.entries(ART).map(([name,url]) => new Promise((done,fail) => {
-  const image = new Image(); image.onload = () => done([name,image]); image.onerror = () => fail(new Error('The « ' + name + ' » image could not load')); image.src = url;
-}))).then(Object.fromEntries).catch(error => { loading = null; throw error; }));
+const loading = new Map();
+export const loadArt = ({id,images}) => {
+  if (!loading.has(id)) loading.set(id,Promise.all(Object.entries(images).map(([name,url]) => new Promise((done,fail) => {
+    const image = new Image(); image.onload = () => done([name,image]); image.onerror = () => fail(new Error('The « ' + name + ' » image could not load')); image.src = url;
+  }))).then(all => ({...Object.fromEntries(all),sheets:new Map()})).catch(error => { loading.delete(id); throw error; }));
+  return loading.get(id);
+};
 
 const board = (width, height) => Object.assign(document.createElement('canvas'),{width,height});
 function rgbOf(colour) {
   const g = board(1,1).getContext('2d'); g.fillStyle = colour; g.fillRect(0,0,1,1);
   const rgb = Array.from(g.getImageData(0,0,1,1).data.slice(0,3)), top = Math.max(...rgb,1);
-  // A dark colour would vanish on the night roof.
+  // A dark colour would vanish on a dark floor.
   return top < 150 ? rgb.map(v => v * 150 / top + 12) : rgb;
 }
 // The garment is stored as pure green, whose value is the shade: it takes the project's colour.
-const sheets = new Map();
 export function heroSheet(art, name, colour, scale) {
-  const id = [name,colour,scale].join(' '); if (sheets.has(id)) return sheets.get(id);
+  const {sheets} = art, id = [name,colour,scale].join(' '); if (sheets.has(id)) return sheets.get(id);
   const image = art[name]; let sheet = board(image.width,image.height), g = sheet.getContext('2d',{willReadFrequently:true}); g.drawImage(image,0,0);
   const data = g.getImageData(0,0,sheet.width,sheet.height), d = data.data, rgb = rgbOf(colour);
   for (let i = 0; i < d.length; i += 4) if (!d[i] && !d[i + 2] && d[i + 1]) { const t = d[i + 1] / 255; for (let j = 0; j < 3; j++) d[i + j] = t < .68 ? rgb[j] * t / .68 : rgb[j] + (255 - rgb[j]) * (t - .68) / .32 * .65; }

@@ -51,15 +51,21 @@ A factory never calls a network and knows nothing about a Kanban board or Hermes
 |---|---|---|
 | `queue` | A house seen from above: robots wait outside, work at a desk, then leave with a parcel | `title`, `project`, `activity`, `about` |
 | `forge` | A night roof in Neo-Tokyo: each card is a hero in its project's colour, and the hero depends on the model. At work it fights a drone on the open roof. Walls close the other zones: ready cards wait behind a glass railing, scheduled ones sleep behind bricks. Paper screens light up when a card waits on you and calls with « ! »; blocked cards stand behind a barricade. Heroes go from one zone to the other by the doors. A violet halo behind the head shows how hard a card thinks | `title`, `project`, `activity`, `about`, `model`, `aura`, `thinking` |
+| `trattoria` | A warm Italian kitchen, with the Forge's zones and doors. Each card is a cook in its project's apron. The dish depends on the model and grows with the turns, a bubble shows what the card does, and the harder it thinks, the bigger the hat. A delivery leaves with its pizza boxes | `title`, `project`, `activity`, `about`, `model`, `turns`, `aura`, `thinking` |
+| `bistrot` | A French restaurant kitchen in steel and copper. The same rules with other cooks: a copper pot that grows with the turns, a pleated hat that gets taller with the thinking, and a silver cloche for a delivery | `title`, `project`, `activity`, `about`, `model`, `turns`, `aura`, `thinking` |
 | `workshop` | The Queue's rooms with a robot per model, its project's logo on the chest. Its pile of screens shows what it does and grows with its turns: 1, 2 from 20 turns, 3 from 50, red from 100. It writes neither the model nor the turn count: your `onCard` can show them. The same violet halo shows how hard a card thinks | `title`, `project`, `activity`, `about`, `model`, `turns`, `aura`, `thinking` |
 
 <img src="docs/img/queue.gif" alt="Queue: a delivered card leaves with its parcel while another one starts" width="100%">
 
 <img src="docs/img/forge.png" alt="Forge: heroes fighting drones on a night roof, each in its project's colour, some with a violet halo behind the head, with a glass railing and a brick wall on the left, lit paper screens and a red and white barricade on the right" width="100%">
 
+<img src="docs/img/trattoria.png" alt="Trattoria: cooks in coloured aprons behind marble tables, with spaghetti, pizzas, lasagne and ice cream of different sizes, hats from flat to huge, and a bubble over each head" width="100%">
+
+<img src="docs/img/bistrot.png" alt="Bistrot: cooks behind steel tables, with copper pots of different sizes, pleated hats from low to very tall, and a bubble over each head" width="100%">
+
 <img src="docs/img/workshop.png" alt="Workshop: robots of five shapes at their desks, each with its project's logo on the chest and one to three screens, some with a violet halo behind the head" width="100%">
 
-<sub>Demo data. All three play in the [live demo](https://zacaria.github.io/havesome-factories/), published from `main`.</sub>
+<sub>Demo data. All five play in the [live demo](https://zacaria.github.io/havesome-factories/), published from `main`.</sub>
 
 ## Contract
 
@@ -67,7 +73,7 @@ A factory never calls a network and knows nothing about a Kanban board or Hermes
 
 | Prop | Required | Meaning |
 |---|---|---|
-| `factory` | no | `queue`, `forge` or `workshop`. Unknown or missing: `queue` |
+| `factory` | no | `queue`, `forge`, `trattoria`, `bistrot` or `workshop`. Unknown or missing: `queue` |
 | `state` | no | See below. Missing: an empty factory with its free stations |
 | `labels` | no | Texts to replace, see below |
 | `options` | no | `{ project: false }` ignores a field the factory declares in its `options`, as if no card had it |
@@ -98,10 +104,10 @@ A factory never calls a network and knows nothing about a Kanban board or Hermes
 | `stale` | no | At work, without news: the character stops |
 | `status` | no | Your own words for the card's situation (« blocked since 14:05 »). Fallback: the label of its room |
 | `about` | no | `{ name, links: [{ kind, url, label }] }` opens a bubble with the project's name, then one line per public link, with a globe or the GitHub mark (`kind`: `site` or `github`); without `label`, the address is shown. Only HTTP(S) links are used. `{ private: true }` opens a bubble with a padlock. Nothing without it |
-| `model` | no | `haiku`, `sonnet`, `opus`, `gpt` or `other`. The Forge's hero: courier on skates, swordsman, floating medium, mecha, and a monk for `other`, anything else or nothing. The Workshop's robot: drone, two legs, tracks, jointed arm, and a small robot for the rest |
-| `turns` | no | How many turns the card took. The Workshop piles up its screens with it, without writing the number. Fallback: the pile follows `aura` |
-| `aura` | no | `0` to `3`: under 20 turns, 20+, 50+, 100+. The Forge's flames: none, yellow sparks, orange flames, red flames with lightning. The Workshop's screens when `turns` is missing: 1, 2, 3, 3 in red. Fallback: `0` |
-| `thinking` | no | How hard the card thinks: `1` light, `2` normal, `3` intense. At work only, a violet halo behind the head: dots, a whole ring, then a ring with rays. Screen readers and the tooltip say it after the status. You set the level: the factory measures nothing. Missing or anything else: no halo |
+| `model` | no | `haiku`, `sonnet`, `opus`, `gpt` or `other`. The Forge's hero: courier on skates, swordsman, floating medium, mecha, and a monk for `other`, anything else or nothing. The Workshop's robot: drone, two legs, tracks, jointed arm, and a small robot for the rest. The kitchens' cook: a kitchen hand, a cook, a grandmother, a robot, and a stout chef for the rest |
+| `turns` | no | How many turns the card took. The Workshop piles up its screens with it and the kitchens fill up their dish, without writing the number. Fallback: they follow `aura` |
+| `aura` | no | `0` to `3`: under 20 turns, 20+, 50+, 100+. The Forge's flames: none, yellow sparks, orange flames, red flames with lightning. When `turns` is missing, the Workshop's screens (1, 2, 3, 3 in red) and the four sizes of the kitchens' dish. Fallback: `0` |
+| `thinking` | no | How hard the card thinks: `1` light, `2` normal, `3` intense. At work only, a violet halo behind the head: dots, a whole ring, then a ring with rays; in the kitchens a low, a tall, then a huge hat instead. Screen readers and the tooltip say it after the status. You set the level: the factory measures nothing. Missing or anything else: no halo, no hat |
 
 The bubble opens on hover (it closes when the mouse leaves), on keyboard focus (Tab goes through the links one after another then returns to the robot, Escape closes) and on touch. On touch, when `onCard` is also set, the first press opens the bubble and the second one the card.
 
@@ -128,7 +134,7 @@ Set these CSS variables on a parent; each has a fallback that follows the page's
 
 A logo may have any shape: the Workshop shows it whole on a square, dark or light depending on which one its edge shows on. An image from another site that does not allow reading (CORS) gets a grey square.
 
-The scenes keep moving under « Reduce motion », slowly and without flashes. The Forge's drawing pauses when off screen or in a hidden tab.
+The scenes keep moving under « Reduce motion », slowly and without flashes. The drawing of the Forge and of the kitchens pauses when off screen or in a hidden tab.
 
 The factory remembers which card sits where, so an enlarged copy shows the same places. If your state can hold something unexpected, wrap `Factory` in your own error boundary.
 
@@ -153,4 +159,4 @@ npm test         # builds, then checks the contract and every scene in a browser
 
 To release: `npm version minor --sign-git-tag -m "Release %s"`, then `git push --follow-tags`. The tag runs the tests and publishes the file and its fingerprint.
 
-To add a factory: draw it in `src/`, declare its `id`, `name` and `options` in `src/index.js`, and give every optional field a fallback.
+To add a factory: draw it in `src/`, declare its `id`, `name` and `options` in `src/index.js`, and give every optional field a fallback. For another look of the Forge or the kitchens, write a theme like `src/bistrot.js`: the engine stays the same.

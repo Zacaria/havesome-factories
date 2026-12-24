@@ -95,7 +95,7 @@ export const css = `
 .hsf .house .house-more:is(button,span){position:absolute;z-index:2;transform:translate(-50%,-50%);min-width:0 !important;min-height:0 !important;padding:0;border:1px dashed var(--line-strong);border-radius:var(--r-chip);background:var(--bg);color:var(--ink);font:700 12px var(--mono);cursor:pointer}
 .hsf .forge{margin:10px 0 8px;min-width:0}
 .hsf .forge.big{margin:0}
-.hsf .forge-stage{position:relative;margin:0 auto;overflow:hidden;border-radius:var(--r-control);background:#151229;color:#f4f2ff}
+.hsf .forge-stage{position:relative;margin:0 auto;overflow:hidden;border-radius:var(--r-control);color:#f4f2ff}
 .hsf .forge-stage canvas{display:block;width:100%;height:100%}
 .hsf .forge.big .forge-stage canvas{image-rendering:pixelated}
 .hsf .forge-label{position:absolute;z-index:4;display:flex;align-items:center;gap:5px;padding:0 5px;border-radius:var(--r-chip);background:rgb(11 9 24/.86);font-size:12px;line-height:18px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;pointer-events:none}
@@ -118,6 +118,7 @@ export const css = `
 .hsf .forge-logo[data-walks]{opacity:0;pointer-events:none}
 .hsf .forge-stage button.forge-logo{position:absolute;z-index:3;display:flex;align-items:center;box-sizing:border-box;height:20px;min-width:0 !important;min-height:0 !important;margin:0;padding:0;border:2px solid;border-radius:var(--r-chip);background:#0b0918;color:#f4f2ff;font-size:12px;line-height:16px;font-weight:600;transform:translateX(-50%);cursor:pointer}
 .hsf .forge-stage button.forge-logo.beside{height:17px;border-width:1.5px;transform:translate(-50%,-100%)}
+.hsf .forge.kitchen.slim .forge-stage button.forge-logo.beside{height:14px;border-width:1px}
 .hsf .forge-logo::after{content:'';position:absolute;inset:-5px}
 .hsf .forge-logo .project-logo{height:100%;aspect-ratio:1;border-radius:0}
 .hsf .forge-name{overflow:hidden;padding:0 5px;text-overflow:ellipsis;white-space:nowrap}
@@ -128,6 +129,7 @@ export const css = `
 .hsf .forge-logo.off{filter:grayscale(1) brightness(.4)}
 .hsf .forge .logo-initials{font-size:17px}
 .hsf .forge-stage .forge-more{position:absolute;z-index:3;transform:translate(-50%,-50%);min-width:0 !important;min-height:0 !important;margin:0;padding:0 6px;border:1px dashed rgb(255 255 255/.6);border-radius:var(--r-chip);background:rgb(11 9 24/.86);color:white;font:700 12px/16px var(--mono);white-space:nowrap}
+.hsf .forge.kitchen .forge-more:is(.more-mine,.more-blocked){padding:0 3px}
 .hsf .forge-stage button.forge-more::after{content:'';position:absolute;inset:-4px}
 .hsf .forge-status{position:absolute;top:2px;z-index:6;max-width:96%}
 .hsf .forge-status.down{top:auto;bottom:2px;left:2px}
