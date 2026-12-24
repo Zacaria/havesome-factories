@@ -135,7 +135,7 @@ The factory remembers which card sits where, so an enlarged copy shows the same 
 A host pins one exact version and its fingerprint, and ships that file. Nothing is downloaded at run time.
 
 ```sh
-curl -fLO https://github.com/Zacaria/havesome-factories/releases/download/v0.5.0/havesome-factories.js
+curl -fLO https://github.com/Zacaria/havesome-factories/releases/download/v0.6.0/havesome-factories.js
 sha256sum havesome-factories.js   # compare with SHA256SUMS in the same release
 ```
 
