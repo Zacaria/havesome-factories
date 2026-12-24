@@ -4,7 +4,6 @@ import { HavesomeFactories } from './havesome-factories.js';
 
 const h = React.createElement;
 const Factory = HavesomeFactories.withReact(React);
-document.head.append(Object.assign(document.createElement('style'), {textContent:HavesomeFactories.css}));
 
 // Logos of every shape: round, white on nothing, wide, tall, and a project without any.
 const logo = (width, height, body) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${width * 4}" height="${height * 4}" viewBox="0 0 ${width} ${height}">${body}</svg>`);
@@ -33,12 +32,12 @@ const cards = {
   m:{id:'m',title:'Collect opening photos',project:'light',activity:'read'},
   n:{id:'n',title:'Check the next tide',project:'tide',activity:'run'}
 };
-const models = ['haiku','sonnet','opus','gpt','other'], turns = [8,63,112,27,5,34,71,3,128,15,2,41,9,88], auraAt = n => n < 20 ? 0 : n < 50 ? 1 : n < 100 ? 2 : 3;
+const models = ['haiku','sonnet','opus','gpt','other'], turns = [8,63,112,27,5,34,71,3,128,15,2,41,9,88];
 // How hard each one thinks; two cards have no measure.
 const thinking = [1,2,3,undefined,3,2,1,2,3,1,undefined,2,1,3];
-Object.values(cards).forEach((card,i) => Object.assign(card,{model:models[(i + (i / 5 | 0)) % 5],turns:turns[i],aura:auraAt(turns[i]),thinking:thinking[i]}));
+Object.values(cards).forEach((card,i) => Object.assign(card,{model:models[(i + (i / 5 | 0)) % 5],turns:turns[i],thinking:thinking[i]}));
 // A big team: sixteen cards at work, one delivered and replaced at each step.
-const ring = Array.from({length:24},(_,i) => ({...Object.values(cards)[i % 14],id:'team' + i,model:models[i % 5],turns:turns[(i * 3 + 2) % 14] + i,aura:auraAt(turns[(i * 3 + 2) % 14] + i),project:Object.keys(projects)[(i * 2 + (i / 5 | 0)) % 5]}));
+const ring = Array.from({length:24},(_,i) => ({...Object.values(cards)[i % 14],id:'team' + i,model:models[i % 5],turns:turns[(i * 3 + 2) % 14] + i,project:Object.keys(projects)[(i * 2 + (i / 5 | 0)) % 5]}));
 const aside = [['mine',1],['mine',8],['blocked',5],['blocked',12]].map(([room,i]) => ({...ring[i],id:'aside' + i,room}));
 const crowdAt = step => [...ring.map((_,i) => ({...ring[(step + i) % 24],room:i < 16 ? 'work' : i < 19 ? 'ready' : 'scheduled'})),...aside];
 // A stable cast moves through the rooms, then returns to the first shift.
@@ -58,9 +57,10 @@ function makeState(step, {min,crowd}) {
   const done = crowd ? [ring[(step + 23) % 24].id] : [...(scene.done || '')];
   return min ? {cards:list.map(({id,room}) => ({id,room})),done} : {cards:list.map(card => ({...card,...(about[card.project] ? {about:about[card.project]} : {})})),done,projects,delivered:12 + step,...(crowd ? {slots:16} : {slots:8,closedSlots:2,later:3})};
 }
+const fields = {project:'Project',activity:'Activity',about:'Links',model:'Model',turns:'Turns',thinking:'Thinking',delivered:'Delivered count'};
 function readLocation() {
   const params = new URLSearchParams(location.search);
-  return {factory:HavesomeFactories.factories.some(f => f.id === params.get('factory')) ? params.get('factory') : HavesomeFactories.factories[0].id, min:params.get('fields') === 'min', crowd:params.get('team') === 'big'};
+  return {factory:HavesomeFactories.factories.some(f => f.id === params.get('factory')) ? params.get('factory') : HavesomeFactories.factories[0].id, min:params.get('fields') === 'min', crowd:params.get('team') === 'big', hide:(params.get('hide') || '').split(',').filter(name => Object.hasOwn(fields,name))};
 }
 function App() {
   const [settings,setSettings] = useState(readLocation);
@@ -74,7 +74,7 @@ function App() {
   useEffect(() => { window.demo = {step, pause:() => setPlaying(false)}; return () => { delete window.demo; }; },[]);
   function update(key,value) {
     const url = new URL(location.href);
-    if (value === 'all' || value === 'small') url.searchParams.delete(key); else url.searchParams.set(key,value);
+    if (value === 'all' || value === 'small' || value === '') url.searchParams.delete(key); else url.searchParams.set(key,value);
     if (url.href === location.href) return;
     history.pushState(null,'',url); setSettings(readLocation());
   }
@@ -85,9 +85,10 @@ function App() {
       h('aside',{'aria-label':'Demo settings'},
         h('div',{className:'field'},h('label',{className:'section-title',htmlFor:'factory'},'Factory'),h('select',{id:'factory',value:settings.factory,onChange:e => update('factory',e.target.value)},HavesomeFactories.factories.map(f => h('option',{key:f.id,value:f.id},f.name))),h('p',{className:'hint'},'Same work, a different view.')),
         h('div',{className:'field'},h('p',{className:'section-title'},'Team'),h('div',{className:'segmented',role:'group','aria-label':'Team'},h('button',{className:'control',type:'button','aria-pressed':!settings.crowd,onClick:() => update('team','small')},'6 at work'),h('button',{className:'control',type:'button','aria-pressed':settings.crowd,onClick:() => update('team','big')},'16 at work'))),
-        h('div',{className:'field'},h('p',{className:'section-title'},'Card data'),h('div',{className:'segmented',role:'group','aria-label':'Card data'},h('button',{className:'control',type:'button','aria-pressed':!settings.min,onClick:() => update('fields','all')},'All fields'),h('button',{className:'control',type:'button','aria-pressed':settings.min,onClick:() => update('fields','min')},'Only id and room')),h('p',{className:'hint'},'Try the smallest possible card.'))),
+        h('div',{className:'field'},h('p',{className:'section-title'},'Card data'),h('div',{className:'segmented',role:'group','aria-label':'Card data'},h('button',{className:'control',type:'button','aria-pressed':!settings.min,onClick:() => update('fields','all')},'All fields'),h('button',{className:'control',type:'button','aria-pressed':settings.min,onClick:() => update('fields','min')},'Only id and room')),h('p',{className:'hint'},'Try the smallest possible card.')),
+        !settings.min && h('div',{className:'field'},h('p',{className:'section-title'},'What the scene shows'),h('div',{className:'checks'},Object.entries(fields).map(([name,label]) => h('label',{key:name},h('input',{type:'checkbox',disabled:!selected.capabilities.includes(name),checked:selected.capabilities.includes(name) && !settings.hide.includes(name),onChange:e => update('hide',(e.target.checked ? settings.hide.filter(x => x !== name) : [...settings.hide,name]).join(','))}),label))))),
       h('main',null,h('div',{className:'scene-head'},h('h2',null,selected.name,' factory'),h('span',{className:'live'},h('span',{className:'dot','aria-hidden':true}),settings.crowd ? 'A full house' : scenes[index % scenes.length].caption)),
-        h('section',{className:'scene','aria-label':selected.name+' factory scene'},h(Factory,{factory:settings.factory,state:makeState(index,settings),big,onMore:() => setBig(true),...(settings.min ? {} : {onCard:card => setLast('Last pressed: '+card.title+' ('+card.id+').')})})),
+        h('section',{className:'scene','aria-label':selected.name+' factory scene'},h(Factory,{factory:settings.factory,state:makeState(index,settings),capabilities:Object.fromEntries(settings.hide.map(name => [name,false])),big,onMore:() => setBig(true),...(settings.min ? {} : {onCard:card => setLast('Last pressed: '+card.title+' ('+card.id+').')})})),
         h('div',{className:'scene-controls'},h('button',{className:'control',type:'button','aria-pressed':big,onClick:() => setBig(v => !v)},'Enlarge'),h('button',{className:'control',type:'button',onClick:step},'Next step'),h('button',{className:'control primary',type:'button',onClick:() => setPlaying(v => !v)},playing ? 'Pause' : 'Play')),
         h('p',{className:'last','aria-live':'polite'},settings.min ? 'Card presses are off in minimal mode.' : last),
         h('div',{className:'footer'},h('p',null,'A fictional team, running on a repeating timeline.'),h('p',null,'Select a character to see its card; some have a little more to tell.')))));

@@ -9,7 +9,6 @@ import dishes from './art/trattoria/dishes.webp';
 import hats from './art/trattoria/hats.webp';
 import skyline from './art/trattoria/skyline.webp';
 import { kitchen } from './kitchen.js';
-import { levelOf } from './workshop.js';
 
 const rnd = i => (Math.sin(i * 127.1) * 43758.5453 % 1 + 1) % 1;
 // Spaghetti, pizzas, lasagne and ice cream: a row of the dishes sheet each.
@@ -61,4 +60,4 @@ const decor = {
   shade:'30,14,8', props:[[0,32,26,230],[2,88,22,290],[1,144,22,350],[3,196,24,410],[5,246,20,470]], dim:.36
 };
 
-export const TRATTORIA = {id:'trattoria',tables:true,images:{haiku,sonnet,opus,gpt,other,props,dishes,hats,skyline},level:levelOf,cast,decor};
+export const TRATTORIA = {id:'trattoria',tables:true,images:{haiku,sonnet,opus,gpt,other,props,dishes,hats,skyline},cast,decor};

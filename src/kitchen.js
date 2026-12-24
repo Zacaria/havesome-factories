@@ -1,7 +1,6 @@
 // The cooks of the kitchens: each one at its table, its dish growing with the turns of its card, its hat with its
 // thinking, and what it does in a bubble. Pictures, dishes and sizes come from the theme.
-import { heroSheet } from './forge-art.js';
-import { levelOf } from './workshop.js';
+import { heroSheet, levelOf } from './forge-art.js';
 
 // How long a cook's gesture takes, in seconds.
 const ROUND = 3.6;

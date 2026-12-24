@@ -1,4 +1,4 @@
-// The styles of every scene. Colours come from the --factory-* variables of the host, see README.md.
+// The styles of every scene. Colours come from the --factory-* variables of the host, see docs/api.md.
 export const css = `
 .hsf{--ink:var(--factory-ink,CanvasText);--muted:var(--factory-muted,color-mix(in srgb,CanvasText 74%,transparent));--bg:var(--factory-bg,Canvas);--panel:var(--factory-panel,color-mix(in srgb,CanvasText 4%,transparent));--line:var(--factory-line,color-mix(in srgb,CanvasText 16%,transparent));--line-strong:var(--factory-line-strong,color-mix(in srgb,CanvasText 26%,transparent))}
 .hsf{--amber:var(--factory-accent,light-dark(#a8540a,#ff9d5c));--ok:var(--factory-ok,light-dark(#2a7d4f,#3ddc97));--yellow:var(--factory-yellow,light-dark(#a67c00,#f2c84b));--green:var(--factory-green,var(--ok));--blue:var(--factory-blue,light-dark(#2f6fc4,#5b9dff));--purple:var(--factory-purple,light-dark(#7a4fc9,#b38cff))}

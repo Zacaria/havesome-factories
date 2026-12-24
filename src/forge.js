@@ -5,7 +5,7 @@ import { ProjectLogo } from './logo.js';
 import { houseKey } from './queue-layout.js';
 import { closingCards, Queue } from './queue.js';
 import { forgeColour, forgeLayout, forgeProject } from './forge-layout.js';
-import { heroOf, loadArt } from './forge-art.js';
+import { heroOf, levelOf, loadArt } from './forge-art.js';
 import { forgeStage } from './forge-stage.js';
 
 const KINDS = ['work','ready','mine','blocked','scheduled'];
@@ -49,7 +49,7 @@ export function Forge(props) {
         kind === 'scheduled' && house.more > 0 && h('b',{title:t('later',{count:house.more})},'+' + house.more))),
       h('span',{key:'exit',className:'forge-label label-exit',style:down ? at(5,rooms.exit.y + 9) : at(rooms.exit.x + 4,4)},t('exit'),h('b',{'aria-hidden':true},down ? '↓' : '→')),
       ...shut.map(({x,y},i) => h('i',{key:'off' + i,className:'forge-off','aria-hidden':true,style:at(x,y)})),
-      ...placed.map(({key,item,kind,w,h:tall}) => { const [tag,attrs] = card(item,kind,closing.has(key)); return h(tag,{key,...attrs,className:'forge-bot is-' + kind + (closing.has(key) ? ' closes' : ''),'data-key':key,'data-hero':heroOf(item),'data-aura':theme.level(item),style:{width:w * z,height:tall * z}}); }),
+      ...placed.map(({key,item,kind,w,h:tall}) => { const [tag,attrs] = card(item,kind,closing.has(key)); return h(tag,{key,...attrs,className:'forge-bot is-' + kind + (closing.has(key) ? ' closes' : ''),'data-key':key,'data-hero':heroOf(item),'data-level':levelOf(item),style:{width:w * z,height:tall * z}}); }),
       h('div',{key:'logos',className:'forge-logos',role:'group','aria-label':t('projects')},...placed.filter(({item}) => forgeProject(item)).map(({key,item,name,under}) => {
         const project = forgeProject(item), p = projects.get(project), first = !seen.has(project), label = projectLabel(p); seen.add(project);
         return h('button',{key,type:'button',className:'forge-logo' + (under ? '' : ' beside') + (pick != null && pick !== project ? ' off' : ''),'data-key':key,style:{borderColor:colours.get(project),maxWidth:name && p.name ? name : undefined},tabIndex:first ? 0 : -1,'aria-pressed':pick === project,title:label,'aria-label':label,onClick:() => setPicked(pick === project ? null : project)},

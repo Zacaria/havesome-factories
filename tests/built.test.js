@@ -12,7 +12,7 @@ test('built module exposes only its documented API and is paste-safe', async () 
   assert.deepEqual(Object.keys(mod),['HavesomeFactories']);
   const H = mod.HavesomeFactories;
   assert.equal(H.version,pkg.version);
-  assert.deepEqual(H.factories.map(({id,options})=>({id,options})),[{id:'queue',options:['title','project','activity','about']},{id:'forge',options:['title','project','activity','about','model','aura','thinking']},{id:'trattoria',options:['title','project','activity','about','model','aura','turns','thinking']},{id:'bistrot',options:['title','project','activity','about','model','aura','turns','thinking']},{id:'workshop',options:['title','project','activity','about','model','aura','turns','thinking']}]);
+  assert.deepEqual(H.factories.map(({id,capabilities})=>({id,capabilities})),[{id:'queue',capabilities:['project','activity','about']},{id:'forge',capabilities:['project','activity','about','model','turns','thinking']},{id:'trattoria',capabilities:['project','activity','about','model','turns','thinking']},{id:'bistrot',capabilities:['project','activity','about','model','turns','thinking']},{id:'workshop',capabilities:['project','activity','about','model','turns','thinking','delivered']}]);
   const dir=await mkdtemp(join(tmpdir(),'factories-test-'));
   try { const file=join(dir,'pasted.mjs'); await writeFile(file,`const h=1, css=2, Queue=3, px=4;\n${source}\nexport const hostValues=[h,css,Queue,px];`); const pasted=await import(pathToFileURL(file)); assert.deepEqual(pasted.hostValues,[1,2,3,4]); assert.equal(pasted.HavesomeFactories.version,pkg.version); }
   finally { await rm(dir,{recursive:true,force:true}); }

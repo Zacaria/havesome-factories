@@ -10,6 +10,8 @@ test('the demo shows every factory, with and without the optional fields, at 128
     for (const width of [1280,390]) {
       const p = await browser.newPage({viewport:{width,height:900}}); p.on('pageerror',e => errors.push(String(e)));
       await p.goto(url); await p.locator('.house-plan').waitFor(); await p.evaluate(() => window.demo.pause());
+      assert.equal(await p.getByLabel('Model',{exact:true}).isDisabled(),true);
+      await p.locator('#factory').selectOption('workshop'); assert.match(await p.locator('.label-exit').innerText(),/Done\s*12/); await p.getByLabel('Delivered count').uncheck(); assert.match(await p.locator('.label-exit').innerText(),/Exit/); assert.equal(new URL(p.url()).searchParams.get('hide'),'delivered'); await p.goBack(); assert.equal(await p.getByLabel('Delivered count').isChecked(),true); assert.match(await p.locator('.label-exit').innerText(),/Done\s*12/); await p.locator('#factory').selectOption('queue');
       for(const [name,labels] of [['Corner Shop',['Visit the shop','Source code']],['Night Bus',['example.com/night-bus']],['Paper Garden',['Source code']],['Private',[]]]) {
         const target=p.locator('button.house-bot[aria-label*="'+name+'"]').first();await target.hover();const bubble=p.locator('.about');await bubble.waitFor();assert.deepEqual(await bubble.locator('a').allTextContents(),labels);if(name==='Private')assert.match(await bubble.innerText(),/Private/);await p.mouse.move(0,0);await bubble.waitFor({state:'detached'});
       }

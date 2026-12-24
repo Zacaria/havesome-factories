@@ -1,7 +1,8 @@
 // The characters' pictures: decoded once per theme, in their project's colour, and the Forge's flames around them.
 const HEROES = ['haiku','sonnet','opus','gpt','other'];
 export const heroOf = item => HEROES.includes(item.model) ? item.model : 'other';
-export const auraOf = item => Math.max(0,Math.min(3,Math.floor(item.aura) || 0));
+// How far a card went, 0 to 3: under 20 turns, 20+, 50+, 100+.
+export const levelOf = ({turns}) => !Number.isFinite(turns) || turns < 20 ? 0 : turns < 50 ? 1 : turns < 100 ? 2 : 3;
 
 // Decoded once. Sheets are 8 frames in a row, at two pixels per layout pixel.
 const loading = new Map();

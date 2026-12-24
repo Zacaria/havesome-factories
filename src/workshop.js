@@ -5,14 +5,11 @@ import { logoPattern } from './logo.js';
 import { HOUSE_KINDS, houseKey } from './queue-layout.js';
 import { houseSeats, screenArt } from './queue.js';
 import { HouseLeaver, useMoves, useSize } from './moves.js';
-import { auraOf, heroOf } from './forge-art.js';
+import { heroOf, levelOf } from './forge-art.js';
 import { workshopLayout } from './workshop-layout.js';
 import { Robot } from './workshop-art.js';
 
 const SHOWN = ['ready','mine','blocked','scheduled'];
-const turnsOf = ({turns}) => Number.isFinite(turns) && turns >= 0 ? Math.floor(turns) : null;
-// 0 to 3: under 20 turns, 20+, 50+, 100+.
-export const levelOf = item => { const turns = turnsOf(item); return turns == null ? auraOf(item) : turns < 20 ? 0 : turns < 50 ? 1 : turns < 100 ? 2 : 3; };
 
 function Plan({layout, work, seats, max, closing, wait, stuck}) {
   const {width:W,height:H,rooms,belt,desks,scale:s,wide,screen} = layout, id = 'shop' + W, out = [];

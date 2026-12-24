@@ -7,7 +7,7 @@ import other from './art/other.webp';
 import drone from './art/drone.webp';
 import props from './art/props.webp';
 import skyline from './art/skyline.webp';
-import { AURA, auraOf, auraOfFrame, heroSheet } from './forge-art.js';
+import { AURA, levelOf, auraOfFrame, heroSheet } from './forge-art.js';
 
 const HALO = '#c9b2ff', CYAN = '#6ff2ff', FIGHT = 3.6;
 const rnd = i => (Math.sin(i * 127.1) * 43758.5453 % 1 + 1) % 1;
@@ -85,7 +85,7 @@ function cast({g,R,ring,INK,colourOf,works,alphaOf,state,scene}) {
     if (!here) pose = floats ? 2 + (t * 5 | 0) % 2 : 1 + (t * (a.run ? 13 : 9) | 0) % 3;
     else if (fighting && a.hero === 'haiku' && p < .42) { dx = Math.sin(p / .42 * Math.PI * 2) * 5; pose = 1 + (t * 7 | 0) % 3; flip = Math.cos(p / .42 * Math.PI * 2) * dir < 0; }
     const grey = a.kind === 'blocked' && here, x = Math.round(a.x + dx), lift = floats ? Math.round(4 + Math.sin(t * 1.7 + a.phase * 9) * 2) : here && !fighting && a.kind !== 'blocked' && Math.sin(t * 2.4 + a.phase * 20) > .3 ? .5 : 0, y = Math.round(a.y) + 1 - lift;
-    const {art} = scene(), sheet = heroSheet(art,a.hero,grey ? '#7d7a90' : colourOf(a),s), level = a.kind === 'scheduled' || grey ? 0 : auraOf(a.item);
+    const {art} = scene(), sheet = heroSheet(art,a.hero,grey ? '#7d7a90' : colourOf(a),s), level = a.kind === 'scheduled' || grey ? 0 : levelOf(a.item);
     g.save(); g.globalAlpha = alphaOf(a);
     g.fillStyle = 'rgba(4,3,12,.6)'; g.beginPath(); g.ellipse(x,a.y,15 * s,4.5 * s,0,0,7); g.fill(); ring(x,a.y,16 * s,5 * s,colourOf(a),1.5);
     if (floats && fighting) screens(a,t,false);
@@ -162,4 +162,4 @@ const decor = {
   shade:'12,10,28', props:[[0,62,10,230],[7,112,12,280],[3,168,12,330],[1,240,14,400],[2,270,14,430]], dim:.42
 };
 
-export const FORGE = {id:'forge',images:{haiku,sonnet,opus,gpt,other,drone,props,skyline},level:auraOf,cast,decor};
+export const FORGE = {id:'forge',images:{haiku,sonnet,opus,gpt,other,drone,props,skyline},cast,decor};

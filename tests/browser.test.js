@@ -40,10 +40,10 @@ for (const width of [1280,390]) {
   await p.locator('.forge').evaluate(e=>e.style.display=''); await p.waitForFunction(still=>document.querySelector('canvas').toDataURL()!==still,still);
  }));
  for(const factory of STAGES) test(`${factory} crowded and enlarged ${width}`,async()=>withPage({width},async p=>{
-  const cards=Array.from({length:16},(_,i)=>({id:'crowd'+i,room:'work',model:['haiku','sonnet','opus','gpt','unknown'][i%5],aura:i%5}));
+  const cards=Array.from({length:16},(_,i)=>({id:'crowd'+i,room:'work',model:['haiku','sonnet','opus','gpt','unknown'][i%5],turns:[0,20,50,100,100][i%5]}));
   await show(p,{factory,state:{slots:16,cards},onCard:()=>{}}); await waitForge(p);
   assert.equal(await p.locator('.forge-bot.is-work').count(),16); assert.ok(await apart(p.locator('button.forge-bot')));
-  assert.deepEqual(await p.locator('.forge-bot').evaluateAll(all=>all.slice(0,5).map(e=>e.dataset.hero+e.dataset.aura)),['haiku0','sonnet1','opus2','gpt3','other3']);
+  assert.deepEqual(await p.locator('.forge-bot').evaluateAll(all=>all.slice(0,5).map(e=>e.dataset.hero+e.dataset.level)),['haiku0','sonnet1','opus2','gpt3','other3']);
   const many=[]; for(const [room,n] of [['work',41],['ready',22],['scheduled',9],['mine',9],['blocked',8]]) for(let i=0;i<n;i++) many.push({id:room+i,room,title:room+i,project:'p'+i%4});
   await show(p,{factory,state:{slots:64,cards:many,projects:fixture().projects},onCard:()=>{},onMore:()=>{}}); await waitForge(p);
   for(const [kind,n] of [['work',41],['ready',22],['scheduled',9],['mine',9],['blocked',8]]) assert.equal(await p.locator('.forge-bot.is-'+kind).count()+Number(await p.locator('.more-'+kind).allInnerTexts()),n,kind);
@@ -102,7 +102,7 @@ for(const [factory,images] of [['forge',8],['trattoria',9],['bistrot',9]]) test(
 for(const width of [1280,390]) for(const factory of ALL) test(`minimal contract ${factory} ${width}`,async()=>withPage({width},async p=>{
  await show(p,{});await waitScene(p);assert.ok(await p.locator('.house-plan').count());
  const cards=['ready','scheduled','work','mine','blocked','unknown'].map((room,i)=>({id:String(i),room}));await show(p,{factory,state:{cards}});await waitScene(p);assert.equal(await p.locator('.house-bot, .forge-bot').count(),5);assert.equal(await p.locator('button').count(),0);assert.doesNotMatch(await p.locator('.hsf').innerText(),/\?|undefined|null|NaN/);
- const rich={cards:[{id:'one',room:'work',project:'p',title:'Secret',stale:true}],projects:{p:{name:'Project'}}};if(staged(factory)){await show(p,{factory:'queue'});await p.locator('.house-plan').waitFor();} await show(p,{factory,state:rich,options:{project:false,title:false}});if(staged(factory)) await waitForge(p); else await p.waitForTimeout(100);const html=await p.locator('.hsf').innerHTML();await show(p,{factory,state:{cards:[{id:'one',room:'work',stale:true}]}});await p.waitForTimeout(100);assert.equal(await p.locator('.hsf').innerHTML(),html);
+ const rich={cards:[{id:'one',room:'work',project:'p',title:'Secret',stale:true}],projects:{p:{name:'Project'}}};if(staged(factory)){await show(p,{factory:'queue'});await p.locator('.house-plan').waitFor();} await show(p,{factory,state:rich,capabilities:{project:false}});if(staged(factory)) await waitForge(p); else await p.waitForTimeout(100);const html=await p.locator('.hsf > :not(style)').first().innerHTML();await show(p,{factory,state:{cards:[{id:'one',room:'work',title:'Secret',stale:true}]}});await p.waitForTimeout(100);assert.equal(await p.locator('.hsf > :not(style)').first().innerHTML(),html);
  await show(p,{factory:'unknown',state:{cards:[]},labels:{workOf:'Working {count} of {slots}'}});await p.locator('.house-plan').waitFor();await show(p,{factory:'unknown',state:{slots:3,cards:[{id:'1',room:'work'}]},labels:{workOf:'Working {count} of {slots}'}});assert.match(await p.locator('.label-office').innerText(),/Working 1 of 3/);
 }));
 
@@ -177,7 +177,7 @@ for(const width of [1280,390]) for(const n of [6,16]) test(`workshop ${n} at wor
 }));
 test('workshop: one silhouette per model, and screens that pile up with the turns',async()=>withPage({},async p=>{
  const at=async cards=>{await show(p,{factory:'workshop',state:{cards:cards.map((c,i)=>({id:'c'+i,room:'work',...c}))},onCard:()=>{}});await p.locator('.shop').waitFor();return p.locator('.plan-desk').evaluateAll(all=>all.map(e=>e.dataset.screens+(e.classList.contains('hot')?' red':'')));};
- assert.deepEqual(await at([0,19,20,49,50,99,100].map(turns=>({turns}))),['1','1','2','2','3','3','3 red']);assert.equal(await p.locator('.w-tile').count(),0,'no black square without a project');assert.deepEqual(await at([{aura:0},{aura:1},{aura:2},{aura:3},{},{turns:5,aura:3}]),['1','2','3','3 red','1','1']);
+ assert.deepEqual(await at([0,19,20,49,50,99,100].map(turns=>({turns}))),['1','1','2','2','3','3','3 red']);assert.equal(await p.locator('.w-tile').count(),0,'no black square without a project');assert.deepEqual(await at([{turns:0},{turns:20},{turns:50},{turns:100},{},{turns:5}]),['1','2','3','3 red','1','1']);
  await at(MODELS.map(model=>({model,turns:7,title:'Card',activity:'write'})));const bots=p.locator('.shop-bot');assert.deepEqual(await bots.evaluateAll(all=>all.map(e=>e.dataset.robot)),['haiku','sonnet','opus','gpt','other']);
  assert.equal(new Set(await bots.evaluateAll(all=>all.map(e=>[...e.querySelectorAll('path')].map(x=>x.getAttribute('d')).join()))).size,5);
  const noDetails=async()=>{const values=await p.locator('.shop').evaluate(root=>[...root.querySelectorAll('.shop-name,.house-label,[title],[aria-label]')].flatMap(e=>[e.matches('.shop-name,.house-label')?e.textContent:'',e.getAttribute('title')||'',e.getAttribute('aria-label')||'']));assert.ok(values.every(x=>!/\b(?:Haiku|Sonnet|Opus|GPT|Other(?! blocked)|\d+\s+turns?)\b/i.test(x)),JSON.stringify(values));};
@@ -201,8 +201,8 @@ test('workshop: robots, screens and belt keep moving under reduced motion; a del
  const gone=p.locator('.house-leaver.delivered');await gone.waitFor();assert.equal(await p.locator('.house-bot.is-work.moving').count(),1);const x=await gone.evaluate(e=>e.getBoundingClientRect().x);await p.waitForTimeout(1500);assert.ok((await gone.evaluate(e=>e.getBoundingClientRect().x))-x>100);await gone.waitFor({state:'detached',timeout:7000});
 }));
 
-// The halo of a card that thinks: nothing without a measure, then more at each level, never the aura.
-const haloCards=[{},{thinking:1},{thinking:2},{thinking:3},{thinking:3,aura:3},{aura:3}].map((c,i)=>({id:'t'+i,room:'work',title:'Card '+i,model:'sonnet',...c}));
+// The halo of a card that thinks: nothing without a measure, then more at each level, independent of the turns.
+const haloCards=[{},{thinking:1},{thinking:2},{thinking:3},{thinking:3,turns:100},{turns:100}].map((c,i)=>({id:'t'+i,room:'work',title:'Card '+i,model:'sonnet',...c}));
 const haloNames=p=>p.locator('.is-work').evaluateAll(all=>all.sort((a,b)=>a.dataset.key<b.dataset.key?-1:1).map(e=>e.getAttribute('aria-label')));
 const spoken=(light,normal,intense)=>['',light,normal,intense,intense,''].map((x,i)=>`Card ${i} · at work`+(x&&' · '+x));
 for(const factory of ['forge','workshop']) for(const width of [1280,390]) test(`${factory} halo ${width}: stronger at each level, said aloud, only at work`,async()=>withPage({width},async p=>{
@@ -210,9 +210,9 @@ for(const factory of ['forge','workshop']) for(const width of [1280,390]) test(`
  assert.deepEqual(await haloNames(p),spoken('light thinking','normal thinking','intense thinking'));assert.equal(await p.locator(':is(.is-ready,.is-scheduled,.is-mine,.is-blocked)[aria-label*="thinking"]').count(),0);
  const seen=[];for(let i=0;i<6;i++){const e=p.locator(`[data-key="t${i}"]`);
   seen.push(factory==='forge'?await p.locator('canvas').evaluate((c,key)=>{const e=document.querySelector(`.forge-bot[data-key="${key}"]`),x=e.offsetLeft*2-e.offsetWidth-20,y=(e.offsetTop-e.offsetHeight)*2-30,d=c.getContext('2d').getImageData(x,y,e.offsetWidth*2+40,e.offsetHeight*2).data;let n=0;for(let i=0;i<d.length;i+=4)if(Math.hypot(d[i]-201,d[i+1]-178,d[i+2]-255)<40)n++;return n;},'t'+i):await e.locator('.w-halo g path').evaluateAll(all=>all.reduce((n,x)=>n+x.getAttribute('d').split('M').length-1,0)));}
- assert.ok(seen[1]>seen[0]+10&&seen[2]>seen[1]*1.2&&seen[3]>seen[2]*1.2,'levels '+seen);assert.ok(seen[4]>seen[2]*.8&&seen[5]<seen[1]/2,'with the aura '+seen);
+ assert.ok(seen[1]>seen[0]+10&&seen[2]>seen[1]*1.2&&seen[3]>seen[2]*1.2,'levels '+seen);assert.ok(seen[4]>seen[2]*.8&&seen[5]<seen[1]/2,'with the turns '+seen);
  await show(p,{factory,state,labels:{thinkingLight:'réflexion légère',thinkingNormal:'réflexion normale',thinkingIntense:'réflexion intense'},onCard:()=>{}});assert.deepEqual(await haloNames(p),spoken('réflexion légère','réflexion normale','réflexion intense'));
- await show(p,{factory,state,options:{thinking:false},onCard:()=>{}});assert.deepEqual(await haloNames(p),spoken('','',''));
+ await show(p,{factory,state,capabilities:{thinking:false},onCard:()=>{}});assert.deepEqual(await haloNames(p),spoken('','',''));
  await show(p,{factory,state:{cards:[{id:'bare',room:'work',thinking:2}]}});assert.equal(await p.locator('.is-work').getAttribute('aria-label'),'at work · normal thinking');
 }));
 // In the kitchens the hat says the thinking and the dish the turns: how many lit pixels stand over a head, or over its table.
@@ -223,16 +223,20 @@ for(const factory of ['trattoria','bistrot']) test(`${factory}: the hat grows wi
  const grows=n=>assert.ok(n.every((v,i)=>!i||v>n[i-1]+40),String(n));
  await at([{},{thinking:1},{thinking:2},{thinking:3}]);grows(await lit(p,-26,34,80,45,[170,190]));
  assert.deepEqual(await p.locator('.forge-bot').evaluateAll(all=>all.map(e=>e.getAttribute('aria-label'))),['Card 0 · at work','Card 1 · at work · light thinking','Card 2 · at work · normal thinking','Card 3 · at work · intense thinking']);
- await at([5,20,99,100].map(turns=>({turns,aura:0})));grows(await lit(p,8,30,55,19,[30,120]));assert.deepEqual(await p.locator('.forge-bot').evaluateAll(all=>all.map(e=>e.dataset.aura)),['0','1','2','3']);
- assert.doesNotMatch(await p.locator('.hsf').innerHTML(),/>[^<]*(sonnet|turns|\b99\b)/i);
- await at([0,1,2,3].map(aura=>({aura})));assert.deepEqual(await p.locator('.forge-bot').evaluateAll(all=>all.map(e=>e.dataset.aura)),['0','1','2','3']);
+ await at([5,20,99,100].map(turns=>({turns})));grows(await lit(p,8,30,55,19,[30,120]));assert.deepEqual(await p.locator('.forge-bot').evaluateAll(all=>all.map(e=>e.dataset.level)),['0','1','2','3']);
+ assert.doesNotMatch(await p.locator('.hsf > :not(style)').first().innerHTML(),/>[^<]*(sonnet|turns|\b99\b)/i);
+ await at([0,20,50,100].map(turns=>({turns})));assert.deepEqual(await p.locator('.forge-bot').evaluateAll(all=>all.map(e=>e.dataset.level)),['0','1','2','3']);
 }));
-test('the Forge keeps the aura level and ignores the turns',async()=>withPage({},async p=>{
- await show(p,{factory:'forge',state:{cards:[{id:'a',room:'work',aura:1,turns:200}]}});await waitForge(p);assert.equal(await p.locator('.forge-bot').getAttribute('data-aura'),'1');
+test("the Forge's flames follow the turns",async()=>withPage({},async p=>{
+ const state={cards:[0,20,50,100].map((turns,i)=>({id:String(i),room:'work',turns}))};await show(p,{factory:'forge',state});await waitForge(p);assert.deepEqual(await p.locator('.forge-bot').evaluateAll(all=>all.map(e=>e.dataset.level)),['0','1','2','3']);
+ await show(p,{factory:'forge',state,capabilities:{turns:false}});assert.deepEqual(await p.locator('.forge-bot').evaluateAll(all=>all.map(e=>e.dataset.level)),['0','0','0','0']);
+}));
+test('workshop: delivered capability hides the exit count',async()=>withPage({},async p=>{
+ const state={delivered:12};await show(p,{factory:'workshop',state});assert.match(await p.locator('.label-exit').innerText(),/Done\s*12/);await show(p,{factory:'workshop',state,capabilities:{delivered:false}});assert.match(await p.locator('.label-exit').innerText(),/Exit/);assert.doesNotMatch(await p.locator('.label-exit').innerText(),/12/);
 }));
 test('queue: a thinking level changes nothing',async()=>withPage({},async p=>{
- const html=async cards=>{await show(p,{factory:'queue',state:{cards},onCard:()=>{}});await waitScene(p);await p.waitForTimeout(100);return p.locator('.hsf').innerHTML();};
- assert.equal(await html(haloCards),await html(haloCards.map(({thinking,...c})=>c)));
+ const html=async cards=>{await show(p,{factory:'queue',state:{cards},onCard:()=>{}});await waitScene(p);await p.waitForTimeout(100);return p.locator('.hsf > :not(style)').first().innerHTML();};
+ assert.equal(await html(haloCards),await html(haloCards.map(({thinking,model,turns,...c})=>c)));
 }));
 test('workshop: the halo moves slowly, without a flash, under reduced motion too',async()=>withPage({},async p=>{
  await show(p,{factory:'workshop',state:{cards:haloCards}});await p.locator('.w-halo').first().waitFor();
