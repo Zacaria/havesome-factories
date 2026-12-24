@@ -69,7 +69,7 @@ test('forge heroes wear their project, and one project can be singled out',async
 for(const width of [1280,390]) test(`forge movement preserves stations, enters, delivers and never teleports ${width}`,async()=>withPage({width},async p=>{
  await p.evaluate(state=>{window.state=state; window.show({factory:'forge',state,onCard:()=>{}})},fixture()); await waitForge(p); const before=await feet(p);
  await p.evaluate(()=>{window.track=[]; const step=()=>{window.track.push(Object.fromEntries([...document.querySelectorAll('.forge-bot')].filter(e=>e.style.left).map(e=>[e.dataset.key,[parseFloat(e.style.left),parseFloat(e.style.top)]]))); window.raf=requestAnimationFrame(step)};step();const s=window.state;s.cards=s.cards.filter(c=>c.id!=='w0').map(c=>c.id==='r0'?{...c,room:'work'}:c.id==='m0'?{...c,room:'blocked'}:c);s.cards.push({id:'new',room:'ready',title:'New'});s.done=['w0'];window.show({...window.props,state:{...s}})});
- await p.waitForFunction(()=>document.querySelector('.forge-stage')?.dataset.leaving==='1'); assert.ok((await feet(p)).new[width===390?1:0]<30); await waitForge(p); const after=await feet(p), track=await p.evaluate(()=>{cancelAnimationFrame(window.raf);return window.track});
+ await p.waitForFunction(()=>document.querySelector('.forge-stage')?.dataset.leaving==='1'); assert.ok((await feet(p)).new[0]<30); await waitForge(p); const after=await feet(p), track=await p.evaluate(()=>{cancelAnimationFrame(window.raf);return window.track});
  for(const id of Object.keys(after)) for(let i=1;i<track.length;i++) if(track[i][id]&&track[i-1][id]) assert.ok(dist(track[i][id],track[i-1][id])<45,'teleport '+id);
  assert.equal(after.w0,undefined); assert.deepEqual(after.w1,before.w1); assert.ok(await p.locator('.forge-bot.is-work').count()===7); assert.ok(dist(after.m0,before.m0)>50);
 }));
@@ -79,13 +79,21 @@ test('forge zone titles keep their count with twelve cards, on a narrow desktop 
  await show(p,{factory:'forge',state:{slots:12,cards},onCard:()=>{}}); await waitForge(p); assert.ok(await p.locator('.label-exit').innerText().then(x=>x.includes('→')),'side by side');
  assert.deepEqual(await p.locator('.forge-label>span').evaluateAll(all=>all.filter(e=>e.scrollWidth>e.clientWidth).map(e=>e.textContent)),[]);
 }));
+for(const width of [1280,390]) for(const n of [6,16]) test(`forge street ${n} at work ${width}: no name covers another, the metro stays in sight, never higher than the queue`,async()=>withPage({width},async p=>{
+ await p.locator('#root').evaluate((e,w)=>{e.style.width=w+'px';},width===390?336:882);
+ const state=crew(n), labels={ready:'Prêtes · {count}',exit:'Sortie'};await show(p,{factory:'forge',state,labels,onCard:()=>{}});await waitForge(p);assert.ok(await p.locator('.forge').evaluate(e=>e.offsetHeight)<=(width===390?372:236));
+ const plates=p.locator('button.forge-logo');assert.equal(await plates.count(),n+8);assert.ok(await apart(plates));assert.ok(await p.locator('.label-ready').evaluate(e=>e.offsetLeft+e.offsetWidth)<=(width===390?168:150)*.62);
+ if(width===1280&&n===6)assert.equal(await p.locator('.forge-bot.is-work').count(),(await p.locator('.forge-name').allInnerTexts()).filter(x=>x.startsWith('Project')||x==='Corner Shop').length);
+ await p.evaluate(state=>window.show({...window.props,state:{...state,cards:state.cards.map(c=>c.id==='mine0'?{...c,room:'blocked'}:c)}}),state);
+ await p.locator('.forge-logo[data-key="mine0"][data-walks]').waitFor({state:'attached'});await waitForge(p);assert.equal(await p.locator('.forge-logo[data-walks]').count(),0);
+}));
 test('forge closed stations and closing workers',async()=>withPage({},async p=>{
  const s=fixture();s.slots=5;s.closedSlots=11;await show(p,{factory:'forge',state:s,onCard:()=>{}});await p.locator('.forge-stage').waitFor();assert.equal(await p.locator('.forge-off').count(),9);assert.equal(await p.locator('.forge-bot.closes[aria-label*="closes after this card"]').count(),2);
 }));
 
 test('sprite failure reports once and retry restores forge',async()=>withPage({failImages:true},async p=>{
  await p.evaluate(state=>window.show({factory:'forge',state,onError:e=>window.errors.push(e instanceof Error)}),fixture()); await p.locator('[role=alert]').waitFor(); assert.match(await p.locator('[role=alert]').innerText(),/could not load/i);assert.deepEqual(await p.evaluate(()=>window.errors),[true]);assert.ok(await p.locator('.house-plan').count());
- await p.evaluate(()=>{window.loaded=0;window.Image=class extends window.RealImage {constructor(){super();this.addEventListener('load',()=>window.loaded++);}}});await p.locator('.house-retry').click();await p.locator('.forge-stage canvas').waitFor();await p.waitForFunction(()=>window.loaded===8);assert.equal(await p.locator('[role=alert]').count(),0);assert.deepEqual(await p.evaluate(()=>window.errors),[true]);
+ await p.evaluate(()=>{window.loaded=0;window.Image=class extends window.RealImage {constructor(){super();this.addEventListener('load',()=>window.loaded++);}}});await p.locator('.house-retry').click();await p.locator('.forge-stage canvas').waitFor();await p.waitForFunction(()=>window.loaded===7);assert.equal(await p.locator('[role=alert]').count(),0);assert.deepEqual(await p.evaluate(()=>window.errors),[true]);
 }));
 
 for(const width of [1280,390]) for(const factory of ['queue','forge','workshop']) test(`minimal contract ${factory} ${width}`,async()=>withPage({width},async p=>{

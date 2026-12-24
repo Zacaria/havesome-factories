@@ -95,7 +95,7 @@ export const css = `
 .hsf .house .house-more:is(button,span){position:absolute;z-index:2;transform:translate(-50%,-50%);min-width:0 !important;min-height:0 !important;padding:0;border:1px dashed var(--line-strong);border-radius:var(--r-chip);background:var(--bg);color:var(--ink);font:700 12px var(--mono);cursor:pointer}
 .hsf .forge{margin:10px 0 8px;min-width:0}
 .hsf .forge.big{margin:0}
-.hsf .forge-stage{position:relative;margin:0 auto;overflow:hidden;border-radius:var(--r-control);background:#151229;color:#f4f2ff}
+.hsf .forge-stage{position:relative;margin:0 auto;overflow:hidden;border-radius:var(--r-control);background:#3f434c;color:#f4f2ff}
 .hsf .forge-stage canvas{display:block;width:100%;height:100%}
 .hsf .forge.big .forge-stage canvas{image-rendering:pixelated}
 .hsf .forge-label{position:absolute;z-index:4;display:flex;align-items:center;gap:5px;padding:0 5px;border-radius:var(--r-chip);background:rgb(11 9 24/.86);font-size:12px;line-height:18px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;pointer-events:none}
@@ -114,11 +114,13 @@ export const css = `
 .hsf .forge-stage button:focus-visible{outline:2px solid white;outline-offset:0}
 .hsf .forge-stage .forge-bot:is(button,span).closes{outline:1px dashed #ffc53d;outline-offset:-1px}
 .hsf .forge-logos{display:contents}
+.hsf .forge-logo{transition:opacity .2s}
+.hsf .forge-logo[data-walks]{opacity:0;pointer-events:none}
 .hsf .forge-stage button.forge-logo{position:absolute;z-index:3;display:flex;align-items:center;box-sizing:border-box;height:20px;min-width:0 !important;min-height:0 !important;margin:0;padding:0;border:2px solid;border-radius:var(--r-chip);background:#0b0918;color:#f4f2ff;font-size:12px;line-height:16px;font-weight:600;transform:translateX(-50%);cursor:pointer}
 .hsf .forge-stage button.forge-logo.beside{height:17px;border-width:1.5px;transform:translate(-50%,-100%)}
 .hsf .forge-logo::after{content:'';position:absolute;inset:-5px}
 .hsf .forge-logo .project-logo{height:100%;aspect-ratio:1;border-radius:0}
-.hsf .forge-name{overflow:hidden;padding:0 5px;text-overflow:ellipsis;white-space:nowrap}
+.hsf .forge-name{overflow:hidden;padding:0 4px;letter-spacing:-.02em;text-overflow:ellipsis;white-space:nowrap}
 .hsf .forge.big button.forge-logo{height:24px}
 .hsf .forge.twice button.forge-logo{height:30px;font-size:14px}
 .hsf .forge.big .forge-logo::after{inset:-9px}
@@ -128,7 +130,7 @@ export const css = `
 .hsf .forge-stage .forge-more{position:absolute;z-index:3;transform:translate(-50%,-50%);min-width:0 !important;min-height:0 !important;margin:0;padding:0 6px;border:1px dashed rgb(255 255 255/.6);border-radius:var(--r-chip);background:rgb(11 9 24/.86);color:white;font:700 12px/16px var(--mono);white-space:nowrap}
 .hsf .forge-stage button.forge-more::after{content:'';position:absolute;inset:-4px}
 .hsf .forge-status{position:absolute;top:2px;z-index:6;max-width:96%}
-.hsf .forge-status.down{top:auto;bottom:2px;left:2px}
+.hsf .forge-status.down{left:2px}
 .hsf .forge-status-text{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .hsf .forge-stage button.forge-picked{display:flex;align-items:center;gap:8px;max-width:100%;min-height:44px;padding:2px 10px;border:1px solid rgb(255 255 255/.4);border-radius:var(--r-chip);background:rgb(11 9 24/.94);color:white;font-size:13px;cursor:pointer}
 .hsf .forge-picked b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

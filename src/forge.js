@@ -1,4 +1,4 @@
-// The Forge scene: a night roof where each card is a hero. The canvas, with its labels, plates and card buttons in HTML.
+// The Forge scene: a street where each card is a hero. The canvas, with its labels, plates and card buttons in HTML.
 import { h, Fragment, moreProps, useEffect, useRef, useState, workLabel } from './kit.js';
 import { ProjectLogo } from './logo.js';
 import { houseKey } from './queue-layout.js';
@@ -48,7 +48,7 @@ export function Forge(props) {
       h('canvas',{ref:canvas,'aria-hidden':true}),
       ...KINDS.map(kind => h('span',{key:kind,className:'forge-label label-' + kind + (kind === 'mine' && house.mine.length ? ' calls' : ''),style:{...at(rooms[kind].x + 5,rooms[kind].y + (kind === 'work' || rooms[kind].y ? 5 : 4)),maxWidth:rooms[kind].w * z - 10}},swatch(kind),h('span',null,total(kind)),
         kind === 'scheduled' && house.more > 0 && h('b',{title:t('later',{count:house.more})},'+' + house.more))),
-      h('span',{key:'exit',className:'forge-label label-exit',style:down ? at(5,rooms.exit.y + 6) : at(rooms.exit.x + 4,4)},t('exit'),h('b',{'aria-hidden':true},down ? '↓' : '→')),
+      h('span',{key:'exit',className:'forge-label label-exit',style:{right:(layout.width - rooms.exit.x + 4) * z,top:(rooms.exit.y + 5) * z}},t('exit'),h('b',{'aria-hidden':true},'→')),
       ...shut.map(({x,y},i) => h('i',{key:'off' + i,className:'forge-off','aria-hidden':true,style:at(x,y)})),
       ...placed.map(({key,item,kind,w,h:tall}) => { const [tag,attrs] = card(item,kind,closing.has(key)); return h(tag,{key,...attrs,className:'forge-bot is-' + kind + (closing.has(key) ? ' closes' : ''),'data-key':key,'data-hero':heroOf(item),'data-aura':auraOf(item),style:{width:w * z,height:tall * z}}); }),
       h('div',{key:'logos',className:'forge-logos',role:'group','aria-label':t('projects')},...placed.filter(({item}) => forgeProject(item)).map(({key,item,name,under}) => {
@@ -57,6 +57,6 @@ export function Forge(props) {
           (item.logo || !(name && p.name)) && h(ProjectLogo,{item}),name > 0 && p.name && h('span',{className:'forge-name'},p.name));
       })),
       ...layout.chips.map(chip => h(onMore ? 'button' : 'span',{key:'more' + chip.kind,...moreProps(t,chip.items.length,onMore),className:'forge-more more-' + chip.kind,style:at(chip.x,chip.y)},'+' + chip.items.length)),
-      selected && h('div',{key:'status',className:'forge-status' + (down ? ' down' : ''),role:'status',style:down ? undefined : {right:(layout.width - rooms.mine.x) * z + 2}},h('span',{className:'forge-status-text'},projectLabel(selected)),h('button',{type:'button',className:'forge-picked',title:t('allProjects'),'aria-label':t('allProjects'),onClick:clear},
+      selected && h('div',{key:'status',className:'forge-status' + (down ? ' down' : ''),role:'status',style:down ? {top:(rooms.work.y - 9) * z} : {right:(layout.width - rooms.mine.x) * z + 2}},h('span',{className:'forge-status-text'},projectLabel(selected)),h('button',{type:'button',className:'forge-picked',title:t('allProjects'),'aria-label':t('allProjects'),onClick:clear},
         h('b',null,selected.name),...counts(selected).map(([kind,label]) => h('span',{key:kind,title:label},swatch(kind),selected[kind])),h('svg',{className:'ico',viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.6,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},h('path',{d:'M18 6 6 18M6 6l12 12'}))))));
 }
