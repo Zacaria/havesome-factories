@@ -12,6 +12,15 @@ const HEROES = {haiku,sonnet,opus,gpt,other}, ART = {...HEROES,drone,props,skyli
 export const heroOf = item => Object.hasOwn(HEROES,item.model) ? item.model : 'other';
 export const auraOf = item => Math.max(0,Math.min(3,Math.floor(item.aura) || 0));
 
+// The middle of each hero's head in its 8 frames, from the feet, and the radius of the halo behind it, in layout pixels.
+export const HEADS = {
+  haiku:{r:14,at:[[7,-40],[8,-39],[9,-35],[9,-39],[6,-33],[7,-38],[5,-33],[7,-29]]},
+  sonnet:{r:14,at:[[6,-44],[10,-41],[8,-41],[9,-40],[9,-41],[7,-38],[7,-35],[6,-44]]},
+  opus:{r:14,at:[[3,-47],[4,-47],[19,-46],[23,-45],[4,-47],[6,-47],[12,-47],[5,-47]]},
+  gpt:{r:23,at:[[8,-42],[6,-42],[8,-43],[10,-42],[10,-38],[8,-37],[6,-42],[7,-42]]},
+  other:{r:18,at:[[4,-43],[5,-43],[4,-43],[5,-43],[9,-43],[7,-42],[10,-40],[4,-43]]}
+};
+
 // Decoded once. Sheets are 8 frames in a row, at two pixels per layout pixel.
 let loading = null;
 export const loadForgeArt = () => loading || (loading = Promise.all(Object.entries(ART).map(([name,url]) => new Promise((done,fail) => {

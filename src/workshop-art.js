@@ -25,24 +25,37 @@ const head = (x, y, w, ht, vx, vy, vw) => ({r}) => { r(x,y,w,ht,'s'); r(vx,vy,vw
 const eyes = (x, y, w) => ['w-eyes',part(({r}) => { r(x + 1,y + 1,2,1,'eye'); r(x + w - 3,y + 1,2,1,'eye'); },false)];
 // A right arm, at rest and raised to call.
 const arm = (x, y) => [['w-hand',part(({r,line}) => { line(x,y,x + 1,y + 5,'a'); r(x,y + 5,3,2,'s'); })],['w-call',part(({r,line}) => { line(x,y,x + 1,y - 4,'a'); r(x,y - 7,3,3,'s'); })]];
-// Each robot: its parts in drawing order, and the top left corner of the 10 × 10 tile. `float`: everything hovers.
+// The halo behind the head of a robot that thinks: a dotted ring, a whole ring, then a whole ring with rays. Its cells
+// are shared between four groups that light up one after another, so the light goes round slowly.
+const HALO = {rx:9,ry:7};
+function haloOf([cx,cy], level) {
+  const inside = (x, y, more) => Math.hypot((x + .5 - cx) / (HALO.rx + more),(y + .5 - cy) / (HALO.ry + more)) < 1, groups = ['','','',''], cell = (x, y) => `M${x} ${y}h1v1h-1z`; let disc = '';
+  for (let y = cy - 10; y < cy + 10; y++) for (let x = Math.floor(cx) - 13; x < cx + 13; x++) {
+    const edge = more => inside(x,y,more) && !(inside(x - 1,y,more) && inside(x + 1,y,more) && inside(x,y - 1,more) && inside(x,y + 1,more)), turn = (Math.atan2(y + .5 - cy,x + .5 - cx) / Math.PI / 2 + 1) % 1;
+    if (inside(x,y,0)) disc += cell(x,y);
+    if (edge(0) && (level > 1 || Math.floor(turn * 24) % 2) || level > 2 && edge(2) && Math.floor(turn * 24) % 2) groups[Math.floor(turn * 4)] += cell(x,y);
+  }
+  return h('g',{className:'w-halo','data-level':level},h('path',{d:disc,className:'w-glow'}),...groups.map((d,i) => h('g',{key:i,style:{animationDelay:i * 1.5 - 6 + 's'}},h('path',{d}))));
+}
+// Each robot: its parts in drawing order, the top left corner of the 10 × 10 tile and the middle of the head.
+// `float`: everything hovers.
 const ROBOTS = {
-  haiku:() => ({tile:[-5,-14],float:true,parts:[
+  haiku:() => ({tile:[-5,-14],head:[.5,-17],float:true,parts:[
     ['',part(({r,plate}) => { [-9,9].forEach(x => r(x - 1,-17,3,3,'iron')); r(-9,-14,19,2,'iron'); r(-4,-19,9,4,'s'); r(-4,-19,9,3,'ink'); plate(-6,-15,12,12); r(-5,-3,2,2,'iron'); r(3,-3,2,2,'iron'); })],
     ['w-blade',part(({r}) => [-9,9].forEach(x => r(x - 3,-18,7,1,'s')))],['w-blade w-turned',part(({r}) => [-9,9].forEach(x => r(x - 1,-18,3,1,'s')))],eyes(-4,-19,9)]}),
-  sonnet:() => ({tile:[-5,-14],parts:[
+  sonnet:() => ({tile:[-5,-14],head:[0,-17],parts:[
     ['w-leg',part(({r}) => r(-5,-3,3,3,'iron'))],['w-leg w-other',part(({r}) => r(2,-3,3,3,'iron'))],
     ['',part(({r,plate}) => { r(-8,-14,2,7,'a'); r(-9,-8,3,2,'s'); plate(-6,-15,12,12); })],
     ['w-head',[...part(draw => { head(-5,-20,10,5,-4,-19,8)(draw); draw.r(3,-21,1,1,'a'); }),h('g',{key:'eyes',className:'w-eyes'},eyes(-4,-19,8)[1])]],...arm(7,-13)]}),
-  opus:() => ({tile:[-5,-15],parts:[
+  opus:() => ({tile:[-5,-15],head:[0,-18],parts:[
     ['',part(({r,plate}) => { r(-11,-4,22,4,'iron'); r(-10,-3,20,2,'ink'); r(-10,-16,20,12,'d'); plate(-10,-16,4,12); plate(6,-16,4,12); r(-6,-16,12,1,'l'); r(-12,-15,2,7,'a'); r(-12,-8,3,2,'s'); })],
     ['w-track',part(({r}) => { for (let i = 0; i < 5; i++) r(-9 + i * 4,-2,2,1,'s'); },false)],['w-track w-turned',part(({r}) => { for (let i = 0; i < 5; i++) r(-8 + i * 4,-2,2,1,'s'); },false)],
     ['w-head',[...part(head(-5,-21,10,5,-4,-20,8)),h('g',{key:'eyes',className:'w-eyes'},eyes(-4,-20,8)[1])]],...arm(11,-14)]}),
-  gpt:() => ({tile:[-5,-14],parts:[
+  gpt:() => ({tile:[-5,-14],head:[4,-18],parts:[
     ['',part(({r,plate}) => { r(-7,-3,14,3,'iron'); r(-5,-2,2,1,'s'); r(3,-2,2,1,'s'); plate(-6,-15,12,12); })],
     ['',part(({r,line}) => { line(-4,-15,-7,-19,'a'); r(-8,-20,3,3,'c'); })],
     ['w-hand w-tool',[...part(({r,line}) => { line(-5,-18,3,-19,'a'); r(2,-21,6,5,'s'); r(3,-20,4,3,'ink'); r(8,-19,2,1,'sun'); }),h('g',{key:'eyes',className:'w-eyes'},part(({r}) => r(4,-19,2,1,'eye'),false))]]]}),
-  other:() => ({tile:[-5,-13],parts:[
+  other:() => ({tile:[-5,-13],head:[0,-15],parts:[
     ['w-leg',part(({r}) => r(-4,-2,3,2,'iron'))],['w-leg w-other',part(({r}) => r(1,-2,3,2,'iron'))],
     ['',part(({plate}) => plate(-6,-14,12,12))],['w-head',[...part(head(-6,-17,12,3,-6,-17,12)),h('g',{key:'eyes',className:'w-eyes'},eyes(-6,-17,12)[1])]],...arm(7,-11)]})
 };
@@ -85,12 +98,12 @@ function Tile({at:[x,y], logo, name}) {
     logo ? h('image',{href:logo,x:x + .5,y:y + .5,width:9,height:9,preserveAspectRatio:'xMidYMid meet'})
       : h('text',{x:x + 5,y:y + 5.3,textAnchor:'middle',dominantBaseline:'central',fontSize:6.4,className:'w-letters'},projectInitials(name)));
 }
-export function Robot({item, model, colour}) {
-  const {tile,float,parts} = robotOf(model), tiled = h(Tile,{key:'tile',at:tile,logo:item.logo,name:item.project});
+export function Robot({item, model, colour, halo}) {
+  const {tile,head:middle,float,parts} = robotOf(model), tiled = h(Tile,{key:'tile',at:tile,logo:item.logo,name:item.project});
   // The tile sits on the body, under the arms and the head that may pass in front of it.
   const at = Math.max(1,parts.findIndex(([name]) => /head|blade|tool/.test(name)));
   const drawn = parts.map(([name,paths],i) => h('g',{key:i,className:name || undefined},paths)); drawn.splice(at,0,tiled);
   return h('svg',{className:'w-robot',viewBox:`${-BOT.left} ${-BOT.foot} ${BOT.w} ${BOT.h}`,shapeRendering:'crispEdges','aria-hidden':true,style:{'--own':colour}},
-    px(-9,-1,18,2,'black',{fillOpacity:.28}),h('g',{className:float ? 'w-float' : undefined},drawn),
+    px(-9,-1,18,2,'black',{fillOpacity:.28}),h('g',{className:float ? 'w-float' : undefined},halo && haloOf(middle,halo),drawn),
     h('g',{className:'w-bar'},...Array.from({length:8},(_,i) => px(-12 + i * 3,-3,3,3,i % 2 ? '#fff' : 'var(--red)',{key:i}))));
 }

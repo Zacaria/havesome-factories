@@ -11,14 +11,14 @@ const SCENES = {queue:Queue, forge:Forge, workshop:Workshop};
 // `options`: the optional card fields a factory draws. It ignores the others.
 const factories = [
   {id:'queue', name:'Queue', options:['title','project','activity','about']},
-  {id:'forge', name:'Forge', options:['title','project','activity','about','model','aura']},
-  {id:'workshop', name:'Workshop', options:['title','project','activity','about','model','aura','turns']}
+  {id:'forge', name:'Forge', options:['title','project','activity','about','model','aura','thinking']},
+  {id:'workshop', name:'Workshop', options:['title','project','activity','about','model','aura','turns','thinking']}
 ];
 
 function Factory({factory, state, labels, options, big = false, onCard, onMore, onError}) {
-  const {house,desks} = stateToHouse(state,options), t = labeller(labels), {root,card,bubble} = useBubble({house,t,onCard});
+  const {id,options:drawn} = factories.find(one => one.id === factory) || factories[0], {house,desks} = stateToHouse(state,drawn.includes('thinking') ? options : {...options,thinking:false}), t = labeller(labels), {root,card,bubble} = useBubble({house,t,onCard});
   return h('div',{ref:root,className:'hsf'},
-    h(Object.hasOwn(SCENES,factory) ? SCENES[factory] : Queue,{house,desks,t,big,delivered:state?.delivered,onMore,onError,card:(item,kind,closes) => card(item,kind,itemLabel(t,item,kind,closes))}),
+    h(SCENES[id],{house,desks,t,big,delivered:state?.delivered,onMore,onError,card:(item,kind,closes) => card(item,kind,itemLabel(t,item,kind,closes))}),
     bubble);
 }
 

@@ -34,7 +34,9 @@ const cards = {
   n:{id:'n',title:'Check the next tide',project:'tide',activity:'run'}
 };
 const models = ['haiku','sonnet','opus','gpt','other'], turns = [8,63,112,27,5,34,71,3,128,15,2,41,9,88], auraAt = n => n < 20 ? 0 : n < 50 ? 1 : n < 100 ? 2 : 3;
-Object.values(cards).forEach((card,i) => Object.assign(card,{model:models[(i + (i / 5 | 0)) % 5],turns:turns[i],aura:auraAt(turns[i])}));
+// How hard each one thinks; two cards have no measure.
+const thinking = [1,2,3,undefined,3,2,1,2,3,1,undefined,2,1,3];
+Object.values(cards).forEach((card,i) => Object.assign(card,{model:models[(i + (i / 5 | 0)) % 5],turns:turns[i],aura:auraAt(turns[i]),thinking:thinking[i]}));
 // A big team: sixteen cards at work, one delivered and replaced at each step.
 const ring = Array.from({length:24},(_,i) => ({...Object.values(cards)[i % 14],id:'team' + i,model:models[i % 5],turns:turns[(i * 3 + 2) % 14] + i,aura:auraAt(turns[(i * 3 + 2) % 14] + i),project:Object.keys(projects)[(i * 2 + (i / 5 | 0)) % 5]}));
 const aside = [['mine',1],['mine',8],['blocked',5],['blocked',12]].map(([room,i]) => ({...ring[i],id:'aside' + i,room}));

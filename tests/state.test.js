@@ -26,3 +26,10 @@ test('disabled optional fields are absent and projects are ignored', () => {
   const c=house.ready[0];
   for (const field of ['title','project','project_slug','logo','colour','activity','about']) assert.equal(c[field],undefined,field);
 });
+test('a thinking level is kept only at work, and only when it is 1, 2 or 3',() => {
+  const level=(thinking,room='work',options)=>stateToHouse({cards:[{id:'x',room,thinking}]},options).house[room][0].thinking;
+  assert.deepEqual([1,2,3].map(n=>level(n)),[1,2,3]);
+  for(const bad of [undefined,null,0,4,-1,1.5,'2',NaN,true,{}]) assert.equal(level(bad),undefined,String(bad));
+  for(const room of ['ready','scheduled','mine','blocked']) assert.equal(level(3,room),undefined,room);
+  assert.equal(level(3,'work',{thinking:false}),undefined);
+});

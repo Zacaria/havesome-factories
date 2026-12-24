@@ -8,7 +8,9 @@ export function stateToHouse(state = {}, options = {}) {
   for (const card of state.cards || []) {
     if (!HOUSE_KINDS.includes(card.room)) continue;
     const item = {...card, original:card};
-    for (const field of ['title','project','activity','about','model','aura','turns']) if (options[field] === false) delete item[field];
+    for (const field of ['title','project','activity','about','model','aura','turns','thinking']) if (options[field] === false) delete item[field];
+    // How hard the card thinks is shown at work only; anything but 1, 2 or 3 is no measure.
+    if (card.room !== 'work' || ![1,2,3].includes(item.thinking)) delete item.thinking;
     if (item.project) {
       const key = item.project, project = state.projects?.[key];
       item.project_slug = key;

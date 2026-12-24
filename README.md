@@ -50,14 +50,14 @@ A factory never calls a network and knows nothing about a Kanban board or Hermes
 | Factory | What you see | Optional card fields it uses |
 |---|---|---|
 | `queue` | A house seen from above: robots wait outside, work at a desk, then leave with a parcel | `title`, `project`, `activity`, `about` |
-| `forge` | A night roof in Neo-Tokyo: each card is a hero in its project's colour, and the hero depends on the model. At work it fights a drone on the open roof. Walls close the other zones: ready cards wait behind a glass railing, scheduled ones sleep behind bricks. Paper screens light up when a card waits on you and calls with « ! »; blocked cards stand behind a barricade. Heroes go from one zone to the other by the doors | `title`, `project`, `activity`, `about`, `model`, `aura` |
-| `workshop` | The Queue's rooms with a robot per model, its project's logo on the chest. Its pile of screens shows what it does and grows with its turns: 1, 2 from 20 turns, 3 from 50, red from 100. It writes neither the model nor the turn count: your `onCard` can show them | `title`, `project`, `activity`, `about`, `model`, `turns`, `aura` |
+| `forge` | A night roof in Neo-Tokyo: each card is a hero in its project's colour, and the hero depends on the model. At work it fights a drone on the open roof. Walls close the other zones: ready cards wait behind a glass railing, scheduled ones sleep behind bricks. Paper screens light up when a card waits on you and calls with « ! »; blocked cards stand behind a barricade. Heroes go from one zone to the other by the doors. A violet halo behind the head shows how hard a card thinks | `title`, `project`, `activity`, `about`, `model`, `aura`, `thinking` |
+| `workshop` | The Queue's rooms with a robot per model, its project's logo on the chest. Its pile of screens shows what it does and grows with its turns: 1, 2 from 20 turns, 3 from 50, red from 100. It writes neither the model nor the turn count: your `onCard` can show them. The same violet halo shows how hard a card thinks | `title`, `project`, `activity`, `about`, `model`, `turns`, `aura`, `thinking` |
 
 <img src="docs/img/queue.gif" alt="Queue: a delivered card leaves with its parcel while another one starts" width="100%">
 
-<img src="docs/img/forge.png" alt="Forge: heroes fighting drones on a night roof, each in its project's colour, with a glass railing and a brick wall on the left, lit paper screens and a red and white barricade on the right" width="100%">
+<img src="docs/img/forge.png" alt="Forge: heroes fighting drones on a night roof, each in its project's colour, some with a violet halo behind the head, with a glass railing and a brick wall on the left, lit paper screens and a red and white barricade on the right" width="100%">
 
-<img src="docs/img/workshop.png" alt="Workshop: robots of five shapes at their desks, each with its project's logo on the chest and one to three screens" width="100%">
+<img src="docs/img/workshop.png" alt="Workshop: robots of five shapes at their desks, each with its project's logo on the chest and one to three screens, some with a violet halo behind the head" width="100%">
 
 <sub>Demo data. All three play in the [live demo](https://zacaria.github.io/havesome-factories/), published from `main`.</sub>
 
@@ -101,6 +101,7 @@ A factory never calls a network and knows nothing about a Kanban board or Hermes
 | `model` | no | `haiku`, `sonnet`, `opus`, `gpt` or `other`. The Forge's hero: courier on skates, swordsman, floating medium, mecha, and a monk for `other`, anything else or nothing. The Workshop's robot: drone, two legs, tracks, jointed arm, and a small robot for the rest |
 | `turns` | no | How many turns the card took. The Workshop piles up its screens with it, without writing the number. Fallback: the pile follows `aura` |
 | `aura` | no | `0` to `3`: under 20 turns, 20+, 50+, 100+. The Forge's flames: none, yellow sparks, orange flames, red flames with lightning. The Workshop's screens when `turns` is missing: 1, 2, 3, 3 in red. Fallback: `0` |
+| `thinking` | no | How hard the card thinks: `1` light, `2` normal, `3` intense. At work only, a violet halo behind the head: dots, a whole ring, then a ring with rays. Screen readers and the tooltip say it after the status. You set the level: the factory measures nothing. Missing or anything else: no halo |
 
 The bubble opens on hover (it closes when the mouse leaves), on keyboard focus (Tab goes through the links one after another then returns to the robot, Escape closes) and on touch. On touch, when `onCard` is also set, the first press opens the bubble and the second one the card.
 
@@ -119,6 +120,7 @@ Every label has an English fallback. `{count}` and `{slots}` are replaced.
 | `exit` | Exit | `failed` | This scene could not load: the queue is shown instead. |
 | `statusReady`, `statusScheduled`, `statusWork`, `statusMine`, `statusBlocked` | ready, scheduled, at work, waiting on you, blocked | `retry` | Retry |
 | `delivered` | Done | `free` | free |
+| `thinkingLight`, `thinkingNormal`, `thinkingIntense` | light thinking, normal thinking, intense thinking | | |
 
 ### Colours
 
@@ -135,7 +137,7 @@ The factory remembers which card sits where, so an enlarged copy shows the same 
 A host pins one exact version and its fingerprint, and ships that file. Nothing is downloaded at run time.
 
 ```sh
-curl -fLO https://github.com/Zacaria/havesome-factories/releases/download/v0.6.0/havesome-factories.js
+curl -fLO https://github.com/Zacaria/havesome-factories/releases/download/v0.7.0/havesome-factories.js
 sha256sum havesome-factories.js   # compare with SHA256SUMS in the same release
 ```
 

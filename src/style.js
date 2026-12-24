@@ -164,6 +164,11 @@ export const css = `
 .hsf .shop .moving .w-bar{display:none}
 .hsf .w-robot{display:block;width:100%;height:100%;overflow:visible;--c:var(--own);--ink:#0b0e13;--iron:#66727e;--sun:#ffc53d;--eye:#fff;--l:color-mix(in srgb,var(--c) 58%,white);--s:color-mix(in srgb,var(--c) 70%,white);--a:color-mix(in srgb,var(--c) 66%,black);--d:color-mix(in srgb,var(--c) 50%,black)}
 @supports (color:oklch(from red l c h)){.hsf .w-robot{--c:oklch(from var(--own) max(l,.52) c h)}}
+.hsf .w-halo{fill:var(--purple)}
+.hsf .w-halo .w-glow{opacity:.16}
+.hsf .w-halo[data-level="2"] .w-glow{opacity:.28}
+.hsf .w-halo[data-level="3"] .w-glow{opacity:.42}
+.hsf .w-halo g{--house-dur:6s;animation:hsf-w-halo 6s ease-in-out infinite}
 .hsf .w-tile image{image-rendering:auto}
 .hsf .w-letters{font-family:var(--font);font-weight:800;fill:var(--l)}
 .hsf :is(.w-call,.w-turned,.w-bar){visibility:hidden}
@@ -190,6 +195,7 @@ export const css = `
 .hsf :is(.is-scheduled,.stale,.act-idle,.is-blocked):not(.moving) :is(.w-blade,.w-float,.w-eyes){animation:none}
 .hsf .shop .delivered .bot-parcel{left:auto;right:-2px;top:44%;width:18px;height:15px}
 @media (prefers-reduced-motion:reduce){.hsf .house *{animation-duration:var(--house-dur)!important;animation-iteration-count:var(--house-loop,infinite)!important}}
+@keyframes hsf-w-halo{0%,to{opacity:.5}50%{opacity:1}}
 @keyframes hsf-w-belt{to{stroke-dashoffset:-14}}
 @keyframes hsf-w-land{from{transform:translateY(-6px);opacity:0}}
 @keyframes hsf-w-lift{50%,99%{transform:translateY(-1px)}}

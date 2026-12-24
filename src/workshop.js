@@ -44,12 +44,12 @@ function Plan({layout, work, seats, max, closing, wait, stuck}) {
       h('pattern',{id:id + 'f',width:24,height:24,patternUnits:'userSpaceOnUse'},h('path',{d:'M0 .5H24M.5 0V24',className:'floor-line'}))),...out);
 }
 const colourOf = item => item.colour || logoPattern(item.project_slug || item.id).color;
-const drawing = item => h(Robot,{item,model:heroOf(item),colour:colourOf(item)});
+const drawing = (item, halo) => h(Robot,{item,model:heroOf(item),colour:colourOf(item),halo});
 function Bot({item, kind, at, size, tall, big, card, delay, closes}) {
   const [tag,props] = card(item,kind,closes), act = kind === 'work' ? item.stale ? 'idle' : item.activity || 'think' : '';
   return h(tag,{...props,className:'house-bot shop-bot is-' + kind + (act ? ' act-' + act : '') + (item.stale ? ' stale' : ''),'data-key':houseKey(item),'data-robot':heroOf(item),
     style:{left:at.x,top:at.y,width:size,height:tall,'--delay':-delay + 's'}},
-    drawing(item),
+    drawing(item,item.thinking),
     kind === 'mine' ? h('i',{className:'bot-sign mine'},'!') : kind === 'scheduled' ? h('i',{className:'bot-sign z'},'z') : item.stale ? h('i',{className:'bot-sign mine'},'?') : null,
     big && kind !== 'work' && item.project && h('span',{className:'bot-name'},item.project));
 }

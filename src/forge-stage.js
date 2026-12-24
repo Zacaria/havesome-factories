@@ -1,10 +1,10 @@
 // The Forge's drawing: one hero per card on a night roof, on one canvas. No React here.
 import { houseKey, houseMoves } from './queue-layout.js';
 import { forgeHash, forgeProject, forgeWay } from './forge-layout.js';
-import { AURA, auraOf, auraOfFrame, heroOf, heroSheet } from './forge-art.js';
+import { AURA, auraOf, auraOfFrame, HEADS, heroOf, heroSheet } from './forge-art.js';
 import { forgeDecor, forgeDoor } from './forge-decor.js';
 
-const NO_PROJECT = '#a39cc4', CYAN = '#6ff2ff', INK = '#0b0918', FIGHT = 3.6;
+const NO_PROJECT = '#a39cc4', HALO = '#c9b2ff', CYAN = '#6ff2ff', INK = '#0b0918', FIGHT = 3.6;
 const rnd = i => (Math.sin(i * 127.1) * 43758.5453 % 1 + 1) % 1;
 // What a hero and its drone do along one fight (0 to 1): the hero's frame, the drone's.
 const HERO = p => p < .45 ? 0 : p < .58 ? 4 : p < .72 ? 5 : p < .82 ? 6 : p < .9 ? 7 : 0;
@@ -57,6 +57,20 @@ export function forgeStage(canvas, root) {
       for (let i = 0; i < 6; i++) { const nx = x + (rnd(beat * 3 + k * 7 + i) - .5) * 13, ny = y + 9 * a.scale; for (let j = 0; j <= 6; j++) R(x + (nx - x) * j / 6,y + (ny - y) * j / 6,1,2,i % 2 ? '#ffd9e2' : '#ffffff'); x = nx; y = ny; }
     }
   }
+  // The halo behind the head of a card that thinks: a few dots, a whole ring, then a bright disc with rays. It turns
+  // slowly and follows the head without jumping from frame to frame. Its dark edge keeps it apart from the flames.
+  function halo(a, t, level, x, y, pose, flip) {
+    const {r,at} = HEADS[a.hero], s = a.scale, to = [at[pose][0] * s * (flip ? -1 : 1),at[pose][1] * s], near = a.halo && !a.path.length ? .16 : 1;
+    a.halo = to.map((v,i) => near === 1 ? v : a.halo[i] + (v - a.halo[i]) * near);
+    const cx = x + a.halo[0], cy = y + a.halo[1], R0 = (r + [-1,0,2][level - 1]) * s, turn = t / 24 + a.phase;
+    g.fillStyle = `rgba(140,100,255,${[.12,.3,.6][level - 1]})`; g.beginPath(); g.arc(cx,cy,R0,0,7); g.fill();
+    if (level > 1) ring(cx,cy,R0,R0,INK,4);
+    if (level > 1) ring(cx,cy,R0,R0,HALO,2);
+    else for (let i = 0; i < 12; i++) { const b = (i / 12 + turn) * Math.PI * 2; const dx = cx + Math.cos(b) * R0, dy = cy + Math.sin(b) * R0; R(dx - 2,dy - 2,4,4,INK); R(dx - 1,dy - 1,2,2,(i + t / 1.5 | 0) % 12 < 4 ? '#f6f0ff' : HALO); }
+    if (level === 3) for (let i = 0; i < 12; i++) { const b = (i / 12 + turn) * Math.PI * 2, long = i % 2 ? 2 : 5; for (let j = 0; j < long; j++) R(cx + Math.cos(b) * (R0 + 3 + j) - 1,cy + Math.sin(b) * (R0 + 3 + j) - 1,2,2,HALO); }
+    // A light goes round the ring in eight seconds.
+    if (level > 1) { const light = (t / 8 + a.phase) % 1; ring(cx,cy,R0,R0,'#f6f0ff',2,light,light + .09 * level); }
+  }
   const sign = (a, fill, ink) => { const x = Math.round(a.x + 13 * a.scale), y = Math.round(a.y - 50 * a.scale) - 8; R(x - 1,y - 1,14,16,INK); R(x,y,12,14,fill); return (dx,dy,w,h) => R(x + dx,y + dy,w,h,ink); };
 
   function hero(a, t) {
@@ -69,11 +83,12 @@ export function forgeStage(canvas, root) {
     g.save(); g.globalAlpha = alphaOf(a);
     g.fillStyle = 'rgba(4,3,12,.6)'; g.beginPath(); g.ellipse(x,a.y,15 * s,4.5 * s,0,0,7); g.fill(); ring(x,a.y,16 * s,5 * s,colourOf(a),1.5);
     if (floats && fighting) screens(a,t,false);
-    // The body and its flames are mirrored together; the flames stay behind.
+    // The body and its flames are mirrored together; the flames stay behind, then the halo.
     g.save(); g.translate(x,y); if (flip) g.scale(-1,1);
     // Flames not yet drawn are made a few at a time, so that no frame waits for all of them.
     if (a.burns !== sheet) { a.burns = sheet; a.flames = null; }
     if (level) { const began = performance.now(), flames = auraOfFrame(sheet,pose,level,(t * 7 + a.phase * 5 | 0) % 3,!a.under,spare > 0 || !a.flames); spare -= performance.now() - began; if (flames) a.flames = flames; if (a.flames) g.drawImage(a.flames,-sheet.w / 4 - AURA.left,-sheet.h / 2 - AURA.top); }
+    if (a.item.thinking && !a.vanish) { g.restore(); halo(a,t,a.item.thinking,x,y,pose,flip); g.save(); g.translate(x,y); if (flip) g.scale(-1,1); } else a.halo = null;
     if (grey) g.filter = 'brightness(.78) saturate(.4)';
     g.drawImage(sheet.canvas,pose * sheet.w,0,sheet.w,sheet.h,-sheet.w / 4,-sheet.h / 2,sheet.w / 2,sheet.h / 2);
     g.restore();

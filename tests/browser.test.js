@@ -198,3 +198,27 @@ test('workshop: robots, screens and belt keep moving under reduced motion; a del
  await p.evaluate(()=>{const s=window.state;s.cards=s.cards.filter(c=>c.id!=='w0').map(c=>c.id==='mine0'?{...c,room:'work'}:c);s.done=['w0'];window.show({...window.props,state:{...s}});});
  const gone=p.locator('.house-leaver.delivered');await gone.waitFor();assert.equal(await p.locator('.house-bot.is-work.moving').count(),1);const x=await gone.evaluate(e=>e.getBoundingClientRect().x);await p.waitForTimeout(1500);assert.ok((await gone.evaluate(e=>e.getBoundingClientRect().x))-x>100);await gone.waitFor({state:'detached',timeout:7000});
 }));
+
+// The halo of a card that thinks: nothing without a measure, then more at each level, never the aura.
+const haloCards=[{},{thinking:1},{thinking:2},{thinking:3},{thinking:3,aura:3},{aura:3}].map((c,i)=>({id:'t'+i,room:'work',title:'Card '+i,model:'sonnet',...c}));
+const haloNames=p=>p.locator('.is-work').evaluateAll(all=>all.sort((a,b)=>a.dataset.key<b.dataset.key?-1:1).map(e=>e.getAttribute('aria-label')));
+const spoken=(light,normal,intense)=>['',light,normal,intense,intense,''].map((x,i)=>`Card ${i} · at work`+(x&&' · '+x));
+for(const factory of ['forge','workshop']) for(const width of [1280,390]) test(`${factory} halo ${width}: stronger at each level, said aloud, only at work`,async()=>withPage({width},async p=>{
+ const state={slots:6,cards:[...haloCards,...['ready','scheduled','mine','blocked'].map(room=>({id:room,room,title:room,thinking:3}))]};await show(p,{factory,state,onCard:()=>{}});await waitScene(p);if(factory==='forge')await waitForge(p);await p.waitForTimeout(500);
+ assert.deepEqual(await haloNames(p),spoken('light thinking','normal thinking','intense thinking'));assert.equal(await p.locator(':is(.is-ready,.is-scheduled,.is-mine,.is-blocked)[aria-label*="thinking"]').count(),0);
+ const seen=[];for(let i=0;i<6;i++){const e=p.locator(`[data-key="t${i}"]`);
+  seen.push(factory==='forge'?await p.locator('canvas').evaluate((c,key)=>{const e=document.querySelector(`.forge-bot[data-key="${key}"]`),x=e.offsetLeft*2-e.offsetWidth-20,y=(e.offsetTop-e.offsetHeight)*2-30,d=c.getContext('2d').getImageData(x,y,e.offsetWidth*2+40,e.offsetHeight*2).data;let n=0;for(let i=0;i<d.length;i+=4)if(Math.hypot(d[i]-201,d[i+1]-178,d[i+2]-255)<40)n++;return n;},'t'+i):await e.locator('.w-halo g path').evaluateAll(all=>all.reduce((n,x)=>n+x.getAttribute('d').split('M').length-1,0)));}
+ assert.ok(seen[1]>seen[0]+10&&seen[2]>seen[1]*1.2&&seen[3]>seen[2]*1.2,'levels '+seen);assert.ok(seen[4]>seen[2]*.8&&seen[5]<seen[1]/2,'with the aura '+seen);
+ await show(p,{factory,state,labels:{thinkingLight:'réflexion légère',thinkingNormal:'réflexion normale',thinkingIntense:'réflexion intense'},onCard:()=>{}});assert.deepEqual(await haloNames(p),spoken('réflexion légère','réflexion normale','réflexion intense'));
+ await show(p,{factory,state,options:{thinking:false},onCard:()=>{}});assert.deepEqual(await haloNames(p),spoken('','',''));
+ await show(p,{factory,state:{cards:[{id:'bare',room:'work',thinking:2}]}});assert.equal(await p.locator('.is-work').getAttribute('aria-label'),'at work · normal thinking');
+}));
+test('queue: a thinking level changes nothing',async()=>withPage({},async p=>{
+ const html=async cards=>{await show(p,{factory:'queue',state:{cards},onCard:()=>{}});await waitScene(p);await p.waitForTimeout(100);return p.locator('.hsf').innerHTML();};
+ assert.equal(await html(haloCards),await html(haloCards.map(({thinking,...c})=>c)));
+}));
+test('workshop: the halo moves slowly, without a flash, under reduced motion too',async()=>withPage({},async p=>{
+ await show(p,{factory:'workshop',state:{cards:haloCards}});await p.locator('.w-halo').first().waitFor();
+ const loops=await p.locator('.w-halo g').evaluateAll(all=>all.flatMap(e=>e.getAnimations()).map(a=>a.effect).map(e=>[e.getComputedTiming().duration,e.getComputedTiming().iterations,...e.getKeyframes().map(k=>Number(k.opacity))]));
+ assert.ok(loops.length>=12);assert.ok(loops.every(([ms,n,...opacity])=>ms>=4000&&n===Infinity&&opacity.every(o=>o>=.4)),JSON.stringify(loops[0]));
+}));

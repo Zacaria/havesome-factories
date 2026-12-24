@@ -42,7 +42,7 @@ export function useBubble({house, t, onCard}) {
   const card = (item, kind, label) => {
     const press = onCard && (() => onCard(item.original)), about = aboutOf(item);
     if (!about) return press ? ['button',{type:'button',title:label,'aria-label':label,onClick:press}]
-      : ['span',item.title || item.project ? {role:'img',title:label,'aria-label':label} : {'aria-hidden':true}];
+      : ['span',item.title || item.project || item.thinking ? {role:'img',title:label,'aria-label':label} : {'aria-hidden':true}];
     const shown = () => open && open.id === item.id;
     return ['button',{type:'button','aria-label':label + ' · ' + (about.private ? t('private') : about.name || about.links[0].label),'aria-expanded':!!shown(),
       onPointerDown:e => { pointer.current = e.pointerType; },
