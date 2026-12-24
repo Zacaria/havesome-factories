@@ -96,7 +96,7 @@ function forgeLayout(house, desks, {width, big = false, tall = 0, tables = false
   const vertical = big ? W < 520 : base.vertical, half = Math.floor(W / 2), out = vertical ? 28 : 52;
   const yard = vertical ? half : Math.round(Math.min(210,Math.max(132,W * .17))), wait = vertical ? W - half : Math.round(Math.min(230,Math.max(162,W * .19)));
   // Enlarged, a kitchen's rows are farther apart: at work (`minRow`) and aside (`line`), no plate hides what stands over a head.
-  const line = tables ? 100 : 78, officeW = vertical ? W : W - yard - wait - out, minRow = big ? tables ? 112 : 78 : vertical ? 46 : 60, minPitch = big ? 62 : 54;
+  const line = tables ? 100 : 78, officeW = vertical ? W : W - yard - wait - out, minRow = big ? tables ? 132 : 78 : vertical ? 46 : 60, minPitch = big ? 62 : 54;
   // In a kitchen, whoever waits on the owner or is blocked has no table: they stand closer.
   const per = (w, kind) => Math.max(1,Math.floor((w - 6) / (big ? 50 : tables && (kind === 'mine' || kind === 'blocked') ? 28 : 44))), needs = (kind,w) => LABEL + 98 + (Math.ceil(Math.max(1,counts[kind]) / per(w,kind)) - 1) * line;
   const workNeeds = w => LABEL + Math.ceil(total / Math.floor((w - 8) / minPitch)) * minRow + 6;
