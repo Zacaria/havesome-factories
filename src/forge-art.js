@@ -5,9 +5,10 @@ import opus from './art/opus.webp';
 import gpt from './art/gpt.webp';
 import other from './art/other.webp';
 import drone from './art/drone.webp';
-import barrier from './art/barrier.webp';
+import props from './art/props.webp';
+import skyline from './art/skyline.webp';
 
-const HEROES = {haiku,sonnet,opus,gpt,other}, ART = {...HEROES,drone,barrier};
+const HEROES = {haiku,sonnet,opus,gpt,other}, ART = {...HEROES,drone,props,skyline};
 export const heroOf = item => Object.hasOwn(HEROES,item.model) ? item.model : 'other';
 export const auraOf = item => Math.max(0,Math.min(3,Math.floor(item.aura) || 0));
 
@@ -21,7 +22,7 @@ const board = (width, height) => Object.assign(document.createElement('canvas'),
 function rgbOf(colour) {
   const g = board(1,1).getContext('2d'); g.fillStyle = colour; g.fillRect(0,0,1,1);
   const rgb = Array.from(g.getImageData(0,0,1,1).data.slice(0,3)), top = Math.max(...rgb,1);
-  // A dark colour would vanish on the road.
+  // A dark colour would vanish on the night roof.
   return top < 150 ? rgb.map(v => v * 150 / top + 12) : rgb;
 }
 // The garment is stored as pure green, whose value is the shade: it takes the project's colour.
@@ -44,10 +45,10 @@ export function heroSheet(art, name, colour, scale) {
 // Flames that hug the silhouette of a frame, on cells of one layout pixel: how high, how wide, and their two colours.
 const FLAMES = [null,{up:5,side:1,colours:['#ffd84a','#fff1a8']},{up:10,side:2,colours:['#ff7a18','#ffd84a']},{up:18,side:4,colours:['#ff2946','#ff9a3d']}];
 export const AURA = {left:8,top:22};
-// `size`: 1 for whole flames, less where neighbours are close.
-export function auraOfFrame(sheet, frame, level, flicker, size, build) {
-  const id = [frame,level,flicker,size].join(' '); if (sheet.auras.has(id) || !build) return sheet.auras.get(id);
-  const {colours} = FLAMES[level], up = FLAMES[level].up * size, side = Math.ceil(FLAMES[level].side * size), w = Math.ceil(sheet.w / 2), h = Math.ceil(sheet.h / 2), W = w + AURA.left * 2, H = h + AURA.top;
+export function auraOfFrame(sheet, frame, level, flicker, low, build) {
+  const id = frame * 100 + level * 10 + flicker; if (sheet.auras.has(id) || !build) return sheet.auras.get(id);
+  // `low`: rows are close, the flames must not hide the heroes behind.
+  const {side,colours} = FLAMES[level], up = FLAMES[level].up * (low ? .7 : 1), w = Math.ceil(sheet.w / 2), h = Math.ceil(sheet.h / 2), W = w + AURA.left * 2, H = h + AURA.top;
   const source = sheet.canvas.getContext('2d').getImageData(frame * sheet.w,0,sheet.w,sheet.h).data, body = new Uint8Array(W * H), heat = new Float32Array(W * H);
   let seed = frame * 7919 + level * 104729 + flicker * 1299709 + 1; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (source[(Math.min(sheet.h - 1,y * 2) * sheet.w + Math.min(sheet.w - 1,x * 2)) * 4 + 3] > 128) body[(y + AURA.top) * W + x + AURA.left] = 1;

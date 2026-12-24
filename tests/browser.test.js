@@ -79,13 +79,14 @@ test('forge zone titles keep their count with twelve cards, on a narrow desktop 
  await show(p,{factory:'forge',state:{slots:12,cards},onCard:()=>{}}); await waitForge(p); assert.ok(await p.locator('.label-exit').innerText().then(x=>x.includes('→')),'side by side');
  assert.deepEqual(await p.locator('.forge-label>span').evaluateAll(all=>all.filter(e=>e.scrollWidth>e.clientWidth).map(e=>e.textContent)),[]);
 }));
-for(const width of [1280,390]) for(const n of [6,16]) test(`forge street ${n} at work ${width}: no name covers another, the metro stays in sight, never higher than the queue`,async()=>withPage({width},async p=>{
- await p.locator('#root').evaluate((e,w)=>{e.style.width=w+'px';},width===390?336:882);
- const state=crew(n), labels={ready:'Prêtes · {count}',exit:'Sortie'};await show(p,{factory:'forge',state,labels,onCard:()=>{}});await waitForge(p);assert.ok(await p.locator('.forge').evaluate(e=>e.offsetHeight)<=(width===390?372:236));
- const plates=p.locator('button.forge-logo');assert.equal(await plates.count(),n+8);assert.ok(await apart(plates));assert.ok(await p.locator('.label-ready').evaluate(e=>e.offsetLeft+e.offsetWidth)<=(width===390?168:150)*.62);
- if(width===1280&&n===6)assert.equal(await p.locator('.forge-bot.is-work').count(),(await p.locator('.forge-name').allInnerTexts()).filter(x=>x.startsWith('Project')||x==='Corner Shop').length);
- await p.evaluate(state=>window.show({...window.props,state:{...state,cards:state.cards.map(c=>c.id==='mine0'?{...c,room:'blocked'}:c)}}),state);
- await p.locator('.forge-logo[data-key="mine0"][data-walks]').waitFor({state:'attached'});await waitForge(p);assert.equal(await p.locator('.forge-logo[data-walks]').count(),0);
+for(const width of [1280,390]) test(`forge walls ${width}: a name leaves with its hero and comes back when its hero stops`,async()=>withPage({width},async p=>{
+ const state=fixture(); await show(p,{factory:'forge',state,onCard:()=>{}}); await waitForge(p); await p.waitForTimeout(300);
+ await p.evaluate(state=>window.show({...window.props,state:{...state,cards:state.cards.map(c=>c.id==='m0'?{...c,room:'blocked'}:c)}}),state);
+ await p.locator('.forge-logo[data-key="m0"][data-walks]').waitFor({state:'attached'}); await waitForge(p); assert.equal(await p.locator('.forge-logo[data-walks]').count(),0); assert.ok(await apart(p.locator('button.forge-logo')));
+}));
+test('forge zone titles keep their count on a phone, in French too',async()=>withPage({width:390},async p=>{
+ await p.locator('#root').evaluate(e=>{e.style.width='336px'}); await show(p,{factory:'forge',state:fixture(),labels:{ready:'Prêtes · {count}',scheduled:'Planifiées · {count}',mine:'À toi · {count}',blocked:'Autres bloquées · {count}'},onCard:()=>{}}); await waitForge(p);
+ assert.deepEqual(await p.locator('.forge-label>span').evaluateAll(all=>all.filter(e=>e.scrollWidth>e.clientWidth).map(e=>e.textContent)),[]);
 }));
 test('forge closed stations and closing workers',async()=>withPage({},async p=>{
  const s=fixture();s.slots=5;s.closedSlots=11;await show(p,{factory:'forge',state:s,onCard:()=>{}});await p.locator('.forge-stage').waitFor();assert.equal(await p.locator('.forge-off').count(),9);assert.equal(await p.locator('.forge-bot.closes[aria-label*="closes after this card"]').count(),2);
@@ -93,7 +94,7 @@ test('forge closed stations and closing workers',async()=>withPage({},async p=>{
 
 test('sprite failure reports once and retry restores forge',async()=>withPage({failImages:true},async p=>{
  await p.evaluate(state=>window.show({factory:'forge',state,onError:e=>window.errors.push(e instanceof Error)}),fixture()); await p.locator('[role=alert]').waitFor(); assert.match(await p.locator('[role=alert]').innerText(),/could not load/i);assert.deepEqual(await p.evaluate(()=>window.errors),[true]);assert.ok(await p.locator('.house-plan').count());
- await p.evaluate(()=>{window.loaded=0;window.Image=class extends window.RealImage {constructor(){super();this.addEventListener('load',()=>window.loaded++);}}});await p.locator('.house-retry').click();await p.locator('.forge-stage canvas').waitFor();await p.waitForFunction(()=>window.loaded===7);assert.equal(await p.locator('[role=alert]').count(),0);assert.deepEqual(await p.evaluate(()=>window.errors),[true]);
+ await p.evaluate(()=>{window.loaded=0;window.Image=class extends window.RealImage {constructor(){super();this.addEventListener('load',()=>window.loaded++);}}});await p.locator('.house-retry').click();await p.locator('.forge-stage canvas').waitFor();await p.waitForFunction(()=>window.loaded===8);assert.equal(await p.locator('[role=alert]').count(),0);assert.deepEqual(await p.evaluate(()=>window.errors),[true]);
 }));
 
 for(const width of [1280,390]) for(const factory of ['queue','forge','workshop']) test(`minimal contract ${factory} ${width}`,async()=>withPage({width},async p=>{

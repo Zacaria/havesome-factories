@@ -1,8 +1,8 @@
-// The Forge's drawing: one hero per card in a street, on one canvas. No React here.
+// The Forge's drawing: one hero per card on a night roof, on one canvas. No React here.
 import { houseKey, houseMoves } from './queue-layout.js';
 import { forgeHash, forgeProject, forgeWay } from './forge-layout.js';
 import { AURA, auraOf, auraOfFrame, heroOf, heroSheet } from './forge-art.js';
-import { forgeDecor, forgeDoor, forgeStreet } from './forge-decor.js';
+import { forgeDecor, forgeDoor } from './forge-decor.js';
 
 const NO_PROJECT = '#a39cc4', CYAN = '#6ff2ff', INK = '#0b0918', FIGHT = 3.6;
 const rnd = i => (Math.sin(i * 127.1) * 43758.5453 % 1 + 1) % 1;
@@ -54,7 +54,7 @@ export function forgeStage(canvas, root) {
     const beat = Math.floor(t * 3 + a.phase * 9);
     for (let k = 0; k < 2; k++) {
       let x = a.x + (k ? 1 : -1) * (13 + rnd(beat + k) * 6) * a.scale, y = a.y - 58 * a.scale;
-      for (let i = 0; i < 6; i++) { const nx = x + (rnd(beat * 3 + k * 7 + i) - .5) * 13 * a.scale, ny = y + 9 * a.scale; for (let j = 0; j <= 6; j++) R(x + (nx - x) * j / 6,y + (ny - y) * j / 6,1,2,i % 2 ? '#ffd9e2' : '#ffffff'); x = nx; y = ny; }
+      for (let i = 0; i < 6; i++) { const nx = x + (rnd(beat * 3 + k * 7 + i) - .5) * 13, ny = y + 9 * a.scale; for (let j = 0; j <= 6; j++) R(x + (nx - x) * j / 6,y + (ny - y) * j / 6,1,2,i % 2 ? '#ffd9e2' : '#ffffff'); x = nx; y = ny; }
     }
   }
   const sign = (a, fill, ink) => { const x = Math.round(a.x + 13 * a.scale), y = Math.round(a.y - 50 * a.scale) - 8; R(x - 1,y - 1,14,16,INK); R(x,y,12,14,fill); return (dx,dy,w,h) => R(x + dx,y + dy,w,h,ink); };
@@ -73,7 +73,7 @@ export function forgeStage(canvas, root) {
     g.save(); g.translate(x,y); if (flip) g.scale(-1,1);
     // Flames not yet drawn are made a few at a time, so that no frame waits for all of them.
     if (a.burns !== sheet) { a.burns = sheet; a.flames = null; }
-    if (level) { const began = performance.now(), flames = auraOfFrame(sheet,pose,level,(t * 7 + a.phase * 5 | 0) % 3,a.flame,spare > 0 || !a.flames); spare -= performance.now() - began; if (flames) a.flames = flames; if (a.flames) g.drawImage(a.flames,-sheet.w / 4 - AURA.left,-sheet.h / 2 - AURA.top); }
+    if (level) { const began = performance.now(), flames = auraOfFrame(sheet,pose,level,(t * 7 + a.phase * 5 | 0) % 3,!a.under,spare > 0 || !a.flames); spare -= performance.now() - began; if (flames) a.flames = flames; if (a.flames) g.drawImage(a.flames,-sheet.w / 4 - AURA.left,-sheet.h / 2 - AURA.top); }
     if (grey) g.filter = 'brightness(.78) saturate(.4)';
     g.drawImage(sheet.canvas,pose * sheet.w,0,sheet.w,sheet.h,-sheet.w / 4,-sheet.h / 2,sheet.w / 2,sheet.h / 2);
     g.restore();
@@ -111,14 +111,14 @@ export function forgeStage(canvas, root) {
   }
   function draw(t) {
     g.setTransform(1,0,0,1,0,0); g.drawImage(decor,0,0); g.scale(2,2); g.imageSmoothingEnabled = false;
-    spare = 6;
+    const {width:W,height:H} = layout; spare = 6;
+    for (let i = 0; i < Math.min(40,W / 16); i++) { const u = (t * (.9 + rnd(i) * .5) + rnd(i + 7)) % 1; g.fillStyle = 'rgba(160,190,255,.15)'; g.fillRect(rnd(i + 20) * W - u * 14,u * H,.5,7); }
     // A door opens when somebody comes near it.
-    layout.doors.filter(d => d.type === 'face').forEach(d => {
-      const near = Array.from(actors.values()).some(a => a.path.length && [d.pa,d.pb].some(p => Math.hypot(p.x - a.x,p.y - a.y) < 26)), key = d.a + d.b, open = Math.max(0,Math.min(1,(opened.get(key) || 0) + (near ? .16 : -.1)));
-      opened.set(key,open); forgeDoor(R,d,open,layout.vertical);
+    layout.doors.filter(d => d.kind).forEach(d => {
+      const near = Array.from(actors.values()).some(a => a.path.length && [d.pa,d.pb].some(p => Math.hypot(p.x - a.x,p.y - a.y) < 30)), key = d.a + d.b, open = Math.max(0,Math.min(1,(opened.get(key) || 0) + (near ? .2 : -.1)));
+      opened.set(key,open); forgeDoor(R,d,open);
     });
-    forgeStreet(R,layout,previous.mine.length > 0,t);
-    shut.forEach(({x,y,scale:s}) => { g.globalAlpha = .75; g.drawImage(art.barrier,Math.round(x - 21 * s),Math.round(y + 5 - 42 * s),42 * s,42 * s); g.globalAlpha = 1; });
+    shut.forEach(({x,y,scale:s}) => { g.globalAlpha = .75; g.drawImage(art.props,6 * 108,0,108,108,Math.round(x - 21 * s),Math.round(y + 5 - 42 * s),42 * s,42 * s); g.globalAlpha = 1; });
     Array.from(actors.values()).sort((a,b) => a.y - b.y || a.x - b.x).forEach(a => hero(a,t));
   }
 
@@ -132,9 +132,9 @@ export function forgeStage(canvas, root) {
     const key = [next.width,next.height,next.seats.length,next.vertical,house.mine.length > 0].join(' '); if (key !== decorKey) { decorKey = key; decor = null; }
     layout.placed.forEach((to,key) => {
       let a = actors.get(key);
-      if (!a) { a = {key,phase:forgeHash(key) % 997 / 997,...layout.doors[0].pa,room:'street',gone:0,path:[],home:null}; actors.set(key,a); }
+      if (!a) { a = {key,phase:forgeHash(key) % 997 / 997,...layout.doors[0].pa,room:'outside',gone:0,path:[],home:null}; actors.set(key,a); }
       const moved = !a.home || a.home.x !== to.x || a.home.y !== to.y || a.vanish;
-      Object.assign(a,{item:to.item,kind:to.kind,dir:to.dir,scale:to.scale,under:to.under,flame:to.flame,hero:heroOf(to.item),project:forgeProject(to.item),home:{x:to.x,y:to.y},vanish:false});
+      Object.assign(a,{item:to.item,kind:to.kind,dir:to.dir,scale:to.scale,under:to.under,hero:heroOf(to.item),project:forgeProject(to.item),home:{x:to.x,y:to.y},vanish:false});
       if (still) Object.assign(a,{x:to.x,y:to.y,path:[],run:false,room:a.kind,gone:0}); else if (moved) send(a,[...forgeWay(layout.doors,a.room,a.kind),a.home]);
     });
     actors.forEach((a,key) => {
@@ -142,8 +142,8 @@ export function forgeStage(canvas, root) {
       if (still) return void actors.delete(key);
       a.vanish = true;
       const to = moves.get(key)?.to, chip = layout.chips.find(c => c.items.some(item => houseKey(item) === key));
-      // Still here, only past the last place: to the « +N ». Otherwise out, back to the street if it never started.
-      send(a,chip ? [...forgeWay(layout.doors,a.room,chip.kind),{x:chip.x,y:chip.y + 18}] : forgeWay(layout.doors,a.room,to === 'away' ? 'street' : 'exit'),to === 'delivered');
+      // Still here, only past the last place: to the « +N ». Otherwise out, by the entrance if it never started.
+      send(a,chip ? [...forgeWay(layout.doors,a.room,chip.kind),{x:chip.x,y:chip.y + 18}] : to === 'away' ? forgeWay(layout.doors,a.room,'outside') : [...forgeWay(layout.doors,a.room,'exit'),layout.out],to === 'delivered');
     });
     nodes = Array.from(root.querySelectorAll('.forge-bot, .forge-logo')); follow();
   }
@@ -154,8 +154,8 @@ export function forgeStage(canvas, root) {
         const p = a.path[0], d = Math.hypot(p.x - a.x,p.y - a.y); if (Math.abs(p.x - a.x) > .5) a.left = p.x < a.x;
         if (d <= left) { a.x = p.x; a.y = p.y; left -= d; a.path.shift(); if (p.room) a.room = p.room; } else { a.x += (p.x - a.x) * left / d; a.y += (p.y - a.y) * left / d; left = 0; }
       }
-      // Behind the doors nobody is seen.
-      a.gone = Math.max(0,Math.min(1,a.gone + (a.path[0]?.inside || a.room === 'exit' ? dt : -dt) * 5));
+      // The lift's doors close behind the one who leaves.
+      a.gone = Math.max(0,Math.min(1,a.gone + (a.vanish && a.room === 'exit' && !a.path.length ? dt : -dt) * 5));
       if (!a.path.length && a.vanish && (a.room !== 'exit' || a.gone === 1)) actors.delete(key);
     });
   }
@@ -175,7 +175,7 @@ export function forgeStage(canvas, root) {
   const tick = now => {
     frame = requestAnimationFrame(tick); const dt = now - last; if (dt < 33 || !layout) return; last = now;
     step(Math.min(dt,100) / 1000); follow(); if (!art) return;
-    decor ||= forgeDecor(layout,previous.mine.length > 0); draw(now / 1000);
+    decor ||= forgeDecor(layout,art,previous.mine.length > 0); draw(now / 1000);
   };
   // The loop runs only while the drawing is on screen and the page visible.
   const run = () => {
