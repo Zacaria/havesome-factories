@@ -34,6 +34,16 @@ All are optional.
 | `onMore()` | « +N » was pressed. Without it, « +N » is plain text |
 | `onError(error)` | A scene could not load its images. The queue is already drawn instead, with a retry button |
 
+## Scenes
+
+| `id` | What you see |
+|---|---|
+| `queue` | A house seen from above: robots wait outside, work at a desk, then leave with a parcel |
+| `forge` | A night roof in Neo-Tokyo: each card is a hero that fights a drone while at work. Ready cards wait behind a glass railing, scheduled ones sleep behind bricks. Paper screens light up around a card that waits on you and calls with « ! ». Blocked cards stand behind a barricade. Heroes go from one zone to the other by the doors |
+| `trattoria` | A warm Italian kitchen, with the Forge's zones and doors. A delivery leaves with its pizza boxes |
+| `bistrot` | A French restaurant kitchen in steel and copper, with the same zones and doors. A delivery leaves under a silver cloche |
+| `workshop` | The Queue's rooms with one robot shape per model. A delivery leaves by the belt |
+
 ## Capabilities
 
 What each scene can show. A scene ignores what it cannot show, so you can send the same state to all of them.
