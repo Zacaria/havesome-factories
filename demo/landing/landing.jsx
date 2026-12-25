@@ -153,8 +153,8 @@ const EFFECTS = JSON.parse(document.getElementById('effects').textContent), NAME
 const CREW = Array.from({length:5},(_,i) => ({...card(i + 1),model:['opus','sonnet','gpt','haiku','other'][i],turns:[128,34,71,8,112][i],thinking:[3,1,2,1,3][i],...(i === 3 && {activity:'idle'}),room:'work',about:{name:projects[card(i + 1).project].name,links:[{kind:'github',url:'https://github.com/Zacaria/havesome-factories'}]}}));
 CREW.push({...card(7),room:'mine'},{...card(9),room:'ready'},{...card(11),room:'scheduled'});
 function Board() {
-  const box = useRef(null), at = useRef(0), [id,setId] = useState('workshop'), [off,setOff] = useState([]), [auto,setAuto] = useState(true), can = scenes.find(s => s.id === id).capabilities;
-  useStory(box,() => { const n = at.current++, list = can.filter(c => c !== 'about'); setOff(n % 2 ? [] : [list[(n / 2) % list.length]]); },2400,auto);
+  const box = useRef(null), at = useRef(0), [id,setId] = useState('workshop'), [off,setOff] = useState(['thinking']), [auto,setAuto] = useState(true), can = scenes.find(s => s.id === id).capabilities;
+  useStory(box,() => { const list = can.filter(c => c !== 'about'); setOff([list[at.current++ % list.length]]); },3200,auto);
   const hidden = can.filter(c => off.includes(c));
   // The line under the switches is the one to copy.
   useEffect(() => { document.querySelector('#off code').textContent = `<Factory factory="${id}" state={state}${hidden.length ? ` capabilities={{ ${hidden.map(c => c + ': false').join(', ')} }}` : ''} />`; });

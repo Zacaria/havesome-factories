@@ -106,5 +106,5 @@ footer{padding:clamp(60px,12vh,130px) clamp(16px,3vw,44px) 26vh;text-align:cente
   .panel{grid-template-columns:repeat(5,minmax(0,1fr));top:0;gap:4px;padding:4px;margin-inline:-6px} .panel button{flex-direction:column;justify-content:center;gap:2px;min-height:58px;padding:4px 0;font-size:13px}
   .board .frame{order:-1} .board .tabs{order:-2} .tabs button{padding:0 12px}
   .live pre{min-height:0} .card{width:168px;height:104px}
-  table.wide{font-size:14px} table.wide :is(th,td){padding-right:4px} td:first-child{white-space:normal;overflow-wrap:anywhere} td{overflow-wrap:anywhere}
+  table.wide{font-size:12.5px;letter-spacing:-.01em} table.wide :is(th,td){padding-right:5px} table.wide code{padding:0;background:none} .fold{padding-inline:12px} td:first-child{white-space:normal} td:first-child code{font-size:13px;padding-inline:3px}
 }

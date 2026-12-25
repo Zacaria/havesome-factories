@@ -39,7 +39,7 @@ test('the landing page: every demonstration answers, what is copied works, old d
       // Each copy button gives its block of the text, to the letter.
       const blocks = [...text.replace(/<!--[\s\S]*?-->/g,'').matchAll(/\((?:run|save)\)\n\n```\w+\n([\s\S]*?)```/g)].map(m => m[1]); assert.equal(await p.locator('.copy').count(),blocks.length); assert.ok(blocks.length >= 4);
       await go('install'); await p.locator('#install summary').click();
-      for (const [i,block] of blocks.entries()) { await p.locator('.copy').nth(i).click(); assert.equal(await p.locator('.copy').nth(i).innerText(),'Copied'); assert.equal(await p.evaluate(() => navigator.clipboard.readText()),block); }
+      for (const [i,block] of blocks.entries()) { await p.locator('.copy').nth(i).click(); await p.locator('.copy').nth(i).filter({hasText:'Copied'}).waitFor(); assert.equal(await p.evaluate(() => navigator.clipboard.readText()),block); }
       const shown = p.frameLocator('.window iframe'); await shown.locator('.forge-bot.is-work[aria-label*="Write the welcome email"]').waitFor(); assert.equal(await shown.locator('.forge-bot').count(),3);
 
       await go('contribute'); await p.locator('#split .forge-stage').nth(1).waitFor(); await p.getByLabel(/^Compare/).fill('20'); assert.equal(await p.locator('#split > div').evaluate(el => el.style.getPropertyValue('--cut')),'20%');
