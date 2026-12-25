@@ -12,7 +12,7 @@ A React component that draws your agents as a small animated team. You give it y
 ![dependencies](https://img.shields.io/badge/dependencies-none-126557?labelColor=1a2926)
 ![licence](https://img.shields.io/badge/licence-MIT-126557?labelColor=1a2926)
 
-[Live demo](https://zacaria.github.io/havesome-factories/) · [Install](#install) · [Features](#features) · [API](docs/api.md) · [Decisions](docs/decisions.md) · [Releases](https://github.com/Zacaria/havesome-factories/releases)
+[Website](https://zacaria.github.io/havesome-factories/) · [Live demo](https://zacaria.github.io/havesome-factories/playground/) · [Install](#install) · [Features](#features) · [API](docs/api.md) · [Decisions](docs/decisions.md) · [Releases](https://github.com/Zacaria/havesome-factories/releases)
 
 </div>
 
@@ -85,7 +85,7 @@ Hover, focus or touch a character to get the project's name and its public links
 
 <img src="docs/img/bubble.png" alt="Queue: a bubble over a robot with the name Corner Shop and two links" width="100%">
 
-<sub>Demo data. Every scene plays in the [live demo](https://zacaria.github.io/havesome-factories/), published from `main`.</sub>
+<sub>Demo data. Every scene plays in the [live demo](https://zacaria.github.io/havesome-factories/playground/), published from `main`.</sub>
 
 Scenes do not all show the same things. Each one declares its `capabilities`, and you can turn any of them off: see [which scene shows what](docs/api.md#capabilities).
 
@@ -93,7 +93,7 @@ Scenes do not all show the same things. Each one declares its `capabilities`, an
 
 ```sh
 npm ci
-npm run demo     # fictional team on http://localhost:4173
+npm run demo     # fictional team on http://localhost:4173/playground/
 npm test         # builds, then checks the API and every scene in a browser
 ```
 

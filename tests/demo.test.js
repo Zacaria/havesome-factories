@@ -5,11 +5,11 @@ import { serve } from '../demo/serve.mjs';
 
 // SHOTS=<folder> also saves a picture of each case.
 test('the demo shows every factory, with and without the optional fields, at 1280 and 390 px', async () => {
-  const server = await serve(0), url = 'http://127.0.0.1:' + server.address().port, browser = await launch(), errors = [];
+  const server = await serve(0), url = 'http://127.0.0.1:' + server.address().port + '/playground', browser = await launch(), errors = [];
   try {
     for (const width of [1280,390]) {
       const p = await browser.newPage({viewport:{width,height:900}}); p.on('pageerror',e => errors.push(String(e)));
-      await p.goto(url); await p.locator('.house-plan').waitFor(); await p.evaluate(() => window.demo.pause());
+      await p.goto(url+'/'); await p.locator('.house-plan').waitFor(); await p.evaluate(() => window.demo.pause());
       assert.equal(await p.getByLabel('Model',{exact:true}).isDisabled(),true);
       await p.locator('#factory').selectOption('workshop'); assert.match(await p.locator('.label-exit').innerText(),/Done\s*12/); await p.getByLabel('Delivered count').uncheck(); assert.match(await p.locator('.label-exit').innerText(),/Exit/); assert.equal(new URL(p.url()).searchParams.get('hide'),'delivered'); await p.goBack(); assert.equal(await p.getByLabel('Delivered count').isChecked(),true); assert.match(await p.locator('.label-exit').innerText(),/Done\s*12/); await p.locator('#factory').selectOption('queue');
       for(const [name,labels] of [['Corner Shop',['Visit the shop','Source code']],['Night Bus',['example.com/night-bus']],['Paper Garden',['Source code']],['Private',[]]]) {

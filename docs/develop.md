@@ -2,11 +2,15 @@
 
 ```sh
 npm ci
-npm run demo     # fictional team on http://localhost:4173
+npm run demo     # the site on http://localhost:4173, the fictional team on /playground/
 npm test         # builds, then checks the API and every scene in a browser
 ```
 
 `CHROMIUM=/usr/bin/chromium npm test` uses a browser you already have.
+
+## The site
+
+`main` is published on https://zacaria.github.io/havesome-factories/. The landing page (`demo/landing/`) takes its text from `content/landing.md` and what each capability does from [the API's table](api.md#capabilities): change them there. The code of its install steps is run as written by `tests/landing.test.js`. The playground is `demo/playground/`.
 
 ## Add a scene
 

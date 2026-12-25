@@ -27,7 +27,7 @@ Know which one is waiting on you.
 
 A React component that works in any page or app with React 18 or later, or Preact.
 
-[Install](#install) · [Live demo](https://zacaria.github.io/havesome-factories/)
+[Install](#install) · [Live demo](playground/)
 
 MIT licence · One file, no dependency · You bring React
 
@@ -220,7 +220,7 @@ npm ci
 npm run demo
 ```
 
-The demo runs a fictional team at http://localhost:4173.
+The demo runs a fictional team at http://localhost:4173/playground/.
 
 [How to add a scene](https://github.com/Zacaria/havesome-factories/blob/main/docs/develop.md) · [Open an issue](https://github.com/Zacaria/havesome-factories/issues)
 

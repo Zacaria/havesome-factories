@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { HavesomeFactories } from './havesome-factories.js';
-import { projects } from './projects.js';
+import { HavesomeFactories } from '../havesome-factories.js';
+import { projects } from '../projects.js';
 
 const h = React.createElement;
 const Factory = HavesomeFactories.withReact(React);

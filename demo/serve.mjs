@@ -1,9 +1,10 @@
-// The demo: `node demo/serve.mjs` serves it, `node demo/serve.mjs <folder>` writes it as a static site.
+// The site, landing page and playground: `node demo/serve.mjs` serves them, `node demo/serve.mjs <folder>` writes them as a static site.
 import { createServer } from 'node:http';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 import { build } from 'esbuild';
+import { example, page } from './landing/page.mjs';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 
@@ -11,24 +12,21 @@ async function bundle(entry) {
   const { outputFiles } = await build({
     entryPoints: [resolve(here, entry)], bundle: true, write: false, minify: true,
     format: 'esm', platform: 'browser', target: 'es2022',
-    external: ['./havesome-factories.js', '../../havesome-factories.js'],
+    external: ['./havesome-factories.js', '../havesome-factories.js'],
     define: { 'process.env.NODE_ENV': '"production"' }
   });
   return outputFiles[0].contents;
 }
 
 async function files() {
-  const site = {
-    'index.html': await readFile(resolve(here, 'index.html')),
-    'demo.js': await bundle('demo.js'),
+  return {
+    'index.html': await page(),
+    'landing.js': await bundle('landing/landing.jsx'),
+    'example.html': await example(),
+    'playground/index.html': await readFile(resolve(here, 'playground/index.html')),
+    'playground/demo.js': await bundle('playground/demo.js'),
     'havesome-factories.js': await readFile(resolve(here, '../dist/havesome-factories.js'))
   };
-  // Three first views to choose from; the folder goes away once the landing page is built.
-  for (const n of [1, 2, 3]) {
-    site[`directions/${n}/index.html`] = await readFile(resolve(here, `directions/${n}.html`));
-    site[`directions/${n}/index.js`] = await bundle(`directions/${n}.jsx`);
-  }
-  return site;
 }
 
 export async function serve(port = 4173) {

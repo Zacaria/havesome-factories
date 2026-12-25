@@ -1,13 +1,13 @@
-// What the three directions share: the real scenes, a fictional team that never stops, and the dither.
+// What the landing page's scenes share: the component, a fictional team that never stops, and the dither.
 import React from 'react';
-import { HavesomeFactories } from '../../havesome-factories.js';
+import { HavesomeFactories } from './havesome-factories.js';
 
 export { projects } from '../projects.js';
 export const Factory = HavesomeFactories.withReact(React), scenes = HavesomeFactories.factories;
 
 const TITLES = ['Write the welcome email','Check the evening route','Choose the paper stock','Review the signal plan','Prepare the tide chart','Organise the shelves','Confirm the launch date','Sketch a garden map','Gather reference photos','Draft the opening hours','Plan a new stop','Name the spring range'];
 const PROJECTS = ['shop','bus','garden','light','tide'], MODELS = ['sonnet','opus','haiku','gpt','other'], ACTIVITIES = ['write','browse','read','run','think','delegate'], TURNS = [34,112,8,63,27,71,5,128,41,15];
-const card = n => ({id:'abcdefgh'[n % 8] + n,title:TITLES[n % 12],project:PROJECTS[(n * 2 + (n / 5 | 0)) % 5],model:MODELS[(n + (n / 5 | 0)) % 5],activity:ACTIVITIES[n % 6],turns:TURNS[n % 10],thinking:1 + n * 2 % 3});
+export const card = n => ({id:'abcdefgh'[n % 8] + n,title:TITLES[n % 12],project:PROJECTS[(n * 2 + (n / 5 | 0)) % 5],model:MODELS[(n + (n / 5 | 0)) % 5],activity:ACTIVITIES[n % 6],turns:TURNS[n % 10],thinking:1 + n * 2 % 3});
 
 export function team({from = 1, work = 6, ready = 2, mine = 0, scheduled = 1, blocked = 1} = {}) {
   let next = from; const take = count => Array.from({length:count},() => card(next++));
@@ -23,7 +23,12 @@ export function answer(t, id) {
   const i = (t.turn * 3 + 1) % t.work.length;
   return {...t,done:[t.work[i].id],delivered:t.delivered + 1,mine:t.mine.filter(c => c !== back),work:t.work.with(i,back)};
 }
-export const cardsOf = t => ['work','ready','mine','scheduled','blocked'].flatMap(room => t[room].map(c => ({...c,room})));
+// One leaves with its parcel, the next one takes the desk.
+export function deliver(t) {
+  const i = (t.turn * 5 + 2) % t.work.length, [first,...ready] = t.ready;
+  return {...t,done:[t.work[i].id],delivered:t.delivered + 1,work:t.work.with(i,first),ready:[...ready,card(t.next)],turn:t.turn + 1,next:t.next + 1};
+}
+const cardsOf = t => ['work','ready','mine','scheduled','blocked'].flatMap(room => t[room].map(c => ({...c,room})));
 export const stateOf = (t, projects) => ({cards:cardsOf(t),slots:t.work.length,done:t.done,delivered:t.delivered,projects});
 
 export const wait = ms => new Promise(ok => setTimeout(ok,ms));
