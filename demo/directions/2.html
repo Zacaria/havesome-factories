@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#fff3dc">
+  <title>havesome-factories · See your agents at work</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Sometype+Mono:wght@400..700&family=Familjen+Grotesk:wght@400..700&display=swap">
+  <style>
+    :root{color-scheme:light;--paper:#fff3dc;--tomato:#d42a16;--ink:#2b120c;--basil:#1f6b3a;--mustard:#ffc02e}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.45 'Familjen Grotesk',system-ui,sans-serif;overflow-x:clip}
+    a{color:inherit} button{font:inherit;color:inherit;cursor:pointer} :focus-visible{outline:3px solid var(--basil);outline-offset:3px}
+    .top{position:relative;isolation:isolate;overflow:clip} #steam{position:absolute;inset:0;width:100%;height:100%;z-index:-2;image-rendering:pixelated}
+    #pizza{position:absolute;z-index:-1;right:-112px;top:-150px;width:440px;height:440px;image-rendering:pixelated}
+    header{display:flex;align-items:center;gap:26px;padding:0 clamp(16px,3.2vw,48px);height:62px}
+    .brand{font:400 23px/1 Shrikhand,serif;color:var(--tomato);text-decoration:none;display:flex;align-items:center;min-height:44px} header nav{display:flex} header nav a{display:flex;align-items:center;min-height:44px;padding:0 12px;text-decoration:none;font-size:16px;font-weight:600} header nav a:hover{color:var(--tomato)}
+    .pitch{padding:clamp(0px,.8vh,18px) clamp(16px,3.2vw,48px) 0}
+    h1{margin:0;font:400 clamp(66px,8.8vw,158px)/.84 Shrikhand,serif;letter-spacing:-.028em;color:var(--tomato);max-width:8.4em}
+    .row{display:flex;align-items:end;justify-content:space-between;gap:44px;margin-top:24px} .lead{margin:0;font-size:clamp(23px,2.1vw,30px);font-weight:700;letter-spacing:-.02em;line-height:1.2} .what{margin:6px 0 0;max-width:33em}
+    .actions{display:flex;gap:12px} .actions a{display:flex;align-items:center;min-height:52px;padding:0 26px;border:2px solid var(--ink);border-radius:99px;font-weight:700;text-decoration:none;white-space:nowrap;background:var(--paper)} .actions a:first-child{background:var(--ink);color:var(--paper)} .actions a:hover{background:var(--mustard);color:var(--ink)}
+    .terms{margin:9px 0 0;font-size:15px}
+    .rail{position:relative;z-index:2;margin-top:20px;height:192px} .rail::before{content:'';position:absolute;z-index:3;left:0;right:0;top:0;height:18px;background:linear-gradient(#f7f3ec,#a79c90 45%,#6d625a);border-block:2px solid var(--ink)}
+    .tickets{list-style:none;margin:0;padding:8px clamp(16px,3.2vw,48px) 0;display:flex;gap:9px;align-items:start} .tickets li{flex:1 1 0;min-width:0;list-style:none} .tickets li.is-mine{flex:1.75 1 0;z-index:4;position:relative}
+    .paper{position:relative;transform-origin:50% 0;background:#fffdf7;padding:16px 11px 12px;font:500 13px/1.3 'Sometype Mono',monospace;filter:drop-shadow(0 5px 0 rgb(43 18 12/.13));clip-path:polygon(0 0,100% 0,100% calc(100% - 7px),92% 100%,84% calc(100% - 7px),76% 100%,68% calc(100% - 7px),60% 100%,52% calc(100% - 7px),44% 100%,36% calc(100% - 7px),28% 100%,20% calc(100% - 7px),12% 100%,4% calc(100% - 7px),0 100%)}
+    .paper .bar{height:18px;margin:0 -11px 6px;image-rendering:pixelated;background-size:100% 100%} .paper b{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .paper p{margin:2px 0 7px;min-height:50px} .paper small{font-size:12.5px;display:block;padding-top:6px;border-top:1px dashed #a3948a;white-space:nowrap}
+    .is-ready .paper{background:#f7ecd9}
+    .is-mine .paper{background:var(--mustard);padding:14px 16px 18px;font-size:14px} .is-mine .paper p{min-height:0;font-size:16px;font-weight:700;line-height:1.15;margin-bottom:5px} .is-mine .paper small{font-size:14px;padding-top:4px;border-color:var(--ink)}
+    .reply{display:block;width:100%;min-height:44px;margin-top:6px;border:0;border-radius:0;background:var(--ink);color:#fff;font:700 17px/1 'Familjen Grotesk',sans-serif} .reply:hover{background:var(--tomato)}
+    .stamp{position:absolute;right:10px;top:26px;padding:4px 10px;border:4px solid var(--basil);color:var(--basil);font:400 32px/1 Shrikhand,serif;background:var(--mustard)}
+    .window{position:relative;border-block:12px solid var(--ink);background:#1d0f0b;padding:0} .window .hsf{max-width:1500px;margin:auto} .window .hsf .forge{margin:0} .window .hsf .forge-stage{border-radius:0}
+    .wait{height:290px;background:repeating-linear-gradient(90deg,#3a2018 0 10%,#2a1610 10% 11%);animation:wait 2.4s ease-in-out infinite alternate}@keyframes wait{to{opacity:.45}}
+    .cloth{height:210px;image-rendering:pixelated}
+    .pick{position:fixed;right:14px;bottom:14px;z-index:20;display:flex;background:#fff;color:#111;font:700 16px/1 system-ui,sans-serif;box-shadow:0 2px 14px rgb(0 0 0/.35)} .pick a{display:grid;place-items:center;width:44px;height:44px;text-decoration:none} .pick a[aria-current]{background:#111;color:#fff}
+    @media (max-width:900px){header{justify-content:space-between}header nav a:not(:last-child){display:none}#pizza{width:176px;height:176px;right:-58px;top:158px}.pitch{padding-top:0}h1{max-width:5.2em!important}.row{margin-top:62px}h1{font-size:clamp(62px,19.4vw,120px);max-width:none}.row{display:block}.actions{margin-top:18px}.actions a{flex:1;justify-content:center}.extra{display:none}.tickets li.is-mine{flex:1.5 1 0}.rail{height:236px}.is-mine .paper{padding-inline:12px}}
+  </style>
+</head>
+<body>
+  <div class="top">
+    <canvas id="steam" aria-hidden="true"></canvas><canvas id="pizza" aria-hidden="true"></canvas>
+    <header><a class="brand" href="./">havesome-factories</a>
+      <nav aria-label="Main"><a href="https://github.com/Zacaria/havesome-factories/blob/main/docs/api.md#scenes">Scenes</a><a href="https://github.com/Zacaria/havesome-factories/blob/main/docs/api.md#state">Inputs</a><a href="https://github.com/Zacaria/havesome-factories/blob/main/docs/api.md#capabilities">Capabilities</a><a href="https://github.com/Zacaria/havesome-factories#install">Install</a><a href="https://github.com/Zacaria/havesome-factories">GitHub</a></nav>
+    </header>
+    <div class="pitch">
+      <h1>See your agents at work.</h1>
+      <div class="row">
+        <div><p class="lead">Know which one is waiting on you.</p><p class="what">A React component that works in any page or app with React 18 or later, or Preact.</p></div>
+        <div><div class="actions"><a href="https://github.com/Zacaria/havesome-factories#install">Install</a><a href="https://zacaria.github.io/havesome-factories/">Live demo</a></div><p class="terms">MIT licence · One file, no dependency · You bring React</p></div>
+      </div>
+    </div>
+    <div id="pass"><div class="rail"></div><div class="window"><div class="wait"></div></div></div>
+  </div>
+  <div class="cloth" id="cloth"></div>
+  <nav class="pick" aria-label="Directions"><a href="../1/">1</a><a href="../2/" aria-current="page">2</a><a href="../3/">3</a></nav>
+  <script type="module" src="./index.js"></script>
+</body>
+</html>
