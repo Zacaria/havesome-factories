@@ -13,11 +13,11 @@ import { css } from './style.js';
 const SCENES = {queue:Queue, forge:Forge, trattoria:Forge, bistrot:Forge, workshop:Workshop}, THEMES = {forge:FORGE, trattoria:TRATTORIA, bistrot:BISTROT};
 // `capabilities`: what a factory can show. It drops the rest; the title is always there.
 const factories = [
-  {id:'queue', name:'Queue', capabilities:['project','activity','about']},
-  {id:'forge', name:'Forge', capabilities:['project','activity','about','model','turns','thinking']},
-  {id:'trattoria', name:'Trattoria', capabilities:['project','activity','about','model','turns','thinking']},
-  {id:'bistrot', name:'Bistrot', capabilities:['project','activity','about','model','turns','thinking']},
-  {id:'workshop', name:'Workshop', capabilities:['project','activity','about','model','turns','thinking','delivered']}
+  {id:'queue', name:'Robot House', capabilities:['project','activity','about']},
+  {id:'forge', name:'Neo-Tokyo Rooftop', capabilities:['project','activity','about','model','turns','thinking']},
+  {id:'trattoria', name:'Italian Kitchen', capabilities:['project','activity','about','model','turns','thinking']},
+  {id:'bistrot', name:'French Kitchen', capabilities:['project','activity','about','model','turns','thinking']},
+  {id:'workshop', name:'Robot Workshop', capabilities:['project','activity','about','model','turns','thinking','delivered']}
 ];
 
 function Factory({factory, state, labels, capabilities, big = false, onCard, onMore, onError}) {

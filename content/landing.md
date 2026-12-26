@@ -45,11 +45,11 @@ You give it your cards, and it draws them as a small animated team that plays wh
 
 ### Pick where your team works
 
-- **Queue** (`queue`): a house seen from above, where robots wait outside, work at a desk, then leave with a parcel.
-- **Forge** (`forge`): a night roof in Neo-Tokyo, where each hero fights a drone while at work.
-- **Trattoria** (`trattoria`): a warm Italian kitchen, where a delivery leaves as pizza boxes.
-- **Bistrot** (`bistrot`): a French kitchen in steel and copper, where a delivery leaves under a silver cloche.
-- **Workshop** (`workshop`): robots at their desks, each with its project's logo on its chest.
+- **Robot House** (`queue`): a house seen from above, where robots wait outside, work at a desk, then leave with a parcel.
+- **Neo-Tokyo Rooftop** (`forge`): a night roof in Neo-Tokyo, where each hero fights a drone while at work.
+- **Italian Kitchen** (`trattoria`): a warm Italian kitchen, where a delivery leaves as pizza boxes.
+- **French Kitchen** (`bistrot`): a French kitchen in steel and copper, where a delivery leaves under a silver cloche.
+- **Robot Workshop** (`workshop`): robots at their desks, each with its project's logo on its chest.
 
 ## Inputs
 
@@ -124,7 +124,7 @@ const state = {
 
 Each scene shows what it can and ignores the rest, so the same state works in all of them.
 
-| Capability | Queue | Forge | Trattoria | Bistrot | Workshop |
+| Capability | Robot House | Neo-Tokyo Rooftop | Italian Kitchen | French Kitchen | Robot Workshop |
 |---|---|---|---|---|---|
 | `project` | Yes | Yes | Yes | Yes | Yes |
 | `activity` | Yes | `idle` only | Yes | Yes | Yes |

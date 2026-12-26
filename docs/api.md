@@ -32,17 +32,17 @@ All are optional.
 | `big` | Enlarged drawing with targets of 44 px at least. Everybody is shown: the drawing grows and your page scrolls |
 | `onCard(card)` | A card was pressed; you get your own card object back. Without it, cards are not buttons |
 | `onMore()` | « +N » was pressed. Without it, « +N » is plain text |
-| `onError(error)` | A scene could not load its images. The queue is already drawn instead, with a retry button |
+| `onError(error)` | A scene could not load its images. Robot House is already drawn instead, with a retry button |
 
 ## Scenes
 
-| `id` | What you see |
-|---|---|
-| `queue` | A house seen from above: robots wait outside, work at a desk, then leave with a parcel |
-| `forge` | A night roof in Neo-Tokyo: each card is a hero that fights a drone while at work. Ready cards wait behind a glass railing, scheduled ones sleep behind bricks. Paper screens light up around a card that waits on you and calls with « ! ». Blocked cards stand behind a barricade. Heroes go from one zone to the other by the doors |
-| `trattoria` | A warm Italian kitchen, with the Forge's zones and doors. A delivery leaves with its pizza boxes |
-| `bistrot` | A French restaurant kitchen in steel and copper, with the same zones and doors. A delivery leaves under a silver cloche |
-| `workshop` | The Queue's rooms with one robot shape per model. A delivery leaves by the belt |
+| `id` | `name` | What you see |
+|---|---|---|
+| `queue` | Robot House | A house seen from above: robots wait outside, work at a desk, then leave with a parcel |
+| `forge` | Neo-Tokyo Rooftop | A night roof in Neo-Tokyo: each card is a hero that fights a drone while at work. Ready cards wait behind a glass railing, scheduled ones sleep behind bricks. Paper screens light up around a card that waits on you and calls with « ! ». Blocked cards stand behind a barricade. Heroes go from one zone to the other by the doors |
+| `trattoria` | Italian Kitchen | A warm Italian kitchen, with Neo-Tokyo Rooftop's zones and doors. A delivery leaves with its pizza boxes |
+| `bistrot` | French Kitchen | A French restaurant kitchen in steel and copper, with the same zones and doors. A delivery leaves under a silver cloche |
+| `workshop` | Robot Workshop | Robot House's rooms with one robot shape per model. A delivery leaves by the belt |
 
 ## Capabilities
 
@@ -70,14 +70,14 @@ The levels, the same in every scene:
 | | Nothing or 1st level | 2nd | 3rd | 4th |
 |---|---|---|---|---|
 | `turns` | under 20 | 20 and more | 50 and more | 100 and more |
-| Forge | no flame | yellow sparks | orange flames | red flames with lightning |
+| Neo-Tokyo Rooftop | no flame | yellow sparks | orange flames | red flames with lightning |
 | Kitchens | smallest dish | bigger | bigger | biggest |
-| Workshop | 1 screen | 2 screens | 3 screens | 3 red screens |
+| Robot Workshop | 1 screen | 2 screens | 3 screens | 3 red screens |
 | `thinking` | not given | `1` light | `2` normal | `3` intense |
-| Forge, Workshop | no halo | dots | a whole ring | a ring with rays |
+| Neo-Tokyo Rooftop, Robot Workshop | no halo | dots | a whole ring | a ring with rays |
 | Kitchens | no hat | low hat | tall hat | huge hat |
 
-| `model` | Forge | Kitchens | Workshop |
+| `model` | Neo-Tokyo Rooftop | Kitchens | Robot Workshop |
 |---|---|---|---|
 | `haiku` | courier on skates | kitchen hand | drone |
 | `sonnet` | swordsman | cook | two legs |
@@ -135,7 +135,7 @@ Every label has an English fallback. `{count}` and `{slots}` are replaced.
 | `workOf` | At work · {count}/{slots} | `private` | Private |
 | `mine` | Waiting on you · {count} | `projects` | Projects |
 | `blocked` | Other blocked · {count} | `allProjects` | Show every project |
-| `exit` | Exit | `failed` | This scene could not load: the queue is shown instead. |
+| `exit` | Exit | `failed` | This scene could not load: Robot House is shown instead. |
 | `delivered` | Done | `retry` | Retry |
 | `statusReady`, `statusScheduled`, `statusWork`, `statusMine`, `statusBlocked` | ready, scheduled, at work, waiting on you, blocked | `free` | free |
 | `thinkingLight`, `thinkingNormal`, `thinkingIntense` | light thinking, normal thinking, intense thinking | | |
@@ -144,12 +144,12 @@ Every label has an English fallback. `{count}` and `{slots}` are replaced.
 
 Set these CSS variables on a parent; each has a fallback that follows the page's light or dark `color-scheme`: `--factory-ink`, `--factory-muted`, `--factory-bg`, `--factory-panel`, `--factory-line`, `--factory-line-strong`, `--factory-accent`, `--factory-ok`, `--factory-yellow`, `--factory-green`, `--factory-blue`, `--factory-purple`, `--factory-red`, `--factory-radius-chip`, `--factory-radius-control`, `--factory-font`, `--factory-mono`.
 
-A logo may have any shape: the Workshop shows it whole on a square, dark or light depending on which one its edge shows on. An image from another site that does not allow reading (CORS) gets a grey square.
+A logo may have any shape: Robot Workshop shows it whole on a square, dark or light depending on which one its edge shows on. An image from another site that does not allow reading (CORS) gets a grey square.
 
 ## Good to know
 
 - The scenes keep moving under « Reduce motion », slowly and without flashes.
-- The drawing of the Forge and of the kitchens pauses when off screen or in a hidden tab.
+- The drawing of Neo-Tokyo Rooftop and of the kitchens pauses when off screen or in a hidden tab.
 - The factory remembers which card sits where, so an enlarged copy shows the same places.
 - If your state can hold something unexpected, wrap `Factory` in your own error boundary.
 

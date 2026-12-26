@@ -14,7 +14,7 @@ npm test         # builds, then checks the API and every scene in a browser
 
 ## Add a scene
 
-1. For another look of the Forge or the kitchens, write a theme like `src/bistrot.js`: the engine stays the same. For anything else, draw the scene in `src/`.
+1. For another look of Neo-Tokyo Rooftop or the kitchens, write a theme like `src/bistrot.js`: the engine stays the same. For anything else, draw the scene in `src/`.
 2. Declare its `id`, `name` and `capabilities` in `src/index.js`. List only what it draws.
 3. Give every optional field a fallback: the scene must work with cards that hold only an `id` and a `room`.
 4. Add its column to [the table of capabilities](api.md#capabilities).

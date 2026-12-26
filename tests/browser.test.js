@@ -95,7 +95,7 @@ for(const factory of STAGES) test(factory+' closed stations and closing workers'
 }));
 
 for(const [factory,images] of [['forge',8],['trattoria',9],['bistrot',9]]) test('sprite failure reports once and retry restores '+factory,async()=>withPage({failImages:true},async p=>{
- await p.evaluate(([factory,state])=>window.show({factory,state,onError:e=>window.errors.push(e instanceof Error)}),[factory,fixture()]); await p.locator('[role=alert]').waitFor(); assert.match(await p.locator('[role=alert]').innerText(),/could not load/i);assert.deepEqual(await p.evaluate(()=>window.errors),[true]);assert.ok(await p.locator('.house-plan').count());
+ await p.evaluate(([factory,state])=>window.show({factory,state,onError:e=>window.errors.push(e instanceof Error)}),[factory,fixture()]); await p.locator('[role=alert]').waitFor(); assert.match(await p.locator('[role=alert]').innerText(),/could not load: Robot House is shown instead/i);assert.deepEqual(await p.evaluate(()=>window.errors),[true]);assert.ok(await p.locator('.house-plan').count());
  await p.evaluate(()=>{window.loaded=0;window.Image=class extends window.RealImage {constructor(){super();this.addEventListener('load',()=>window.loaded++);}}});await p.locator('.house-retry').click();await p.locator('.forge-stage canvas').waitFor();await p.waitForFunction(n=>window.loaded===n,images);assert.equal(await p.locator('[role=alert]').count(),0);assert.deepEqual(await p.evaluate(()=>window.errors),[true]);
 }));
 

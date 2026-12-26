@@ -59,31 +59,31 @@ It is one readable ES module, with its images and styles inside and no dependenc
 
 A card that starts walks to its desk. A delivered one leaves with its parcel.
 
-<img src="docs/img/queue.gif" alt="Queue: a delivered card leaves with its parcel while another one starts" width="100%">
+<img src="docs/img/queue.gif" alt="Robot House: a delivered card leaves with its parcel while another one starts" width="100%">
 
 ### See what waits on you
 
-In the Forge, the paper screens light up and the hero calls with « ! » until you answer. Blocked cards stand behind the barricade.
+In Neo-Tokyo Rooftop, the paper screens light up and the hero calls with « ! » until you answer. Blocked cards stand behind the barricade.
 
-<img src="docs/img/forge.png" alt="Forge: heroes fighting drones on a night roof, each in its project's colour, lit paper screens around the one that waits, a red and white barricade around the blocked one" width="100%">
+<img src="docs/img/forge.png" alt="Neo-Tokyo Rooftop: heroes fighting drones on a night roof, each in its project's colour, lit paper screens around the one that waits, a red and white barricade around the blocked one" width="100%">
 
 ### Read a card at a glance
 
-In the Trattoria and the Bistrot, the apron is the project, the cook is the model, the dish grows with the turns and the hat with the thinking. A bubble shows what the card is doing.
+In Italian Kitchen and French Kitchen, the apron is the project, the cook is the model, the dish grows with the turns and the hat with the thinking. A bubble shows what the card is doing.
 
-<img src="docs/img/kitchens.png" alt="Trattoria and Bistrot: cooks in coloured aprons, dishes and copper pots of different sizes, hats from low to very tall, and a bubble over each head" width="100%">
+<img src="docs/img/kitchens.png" alt="Italian Kitchen and French Kitchen: cooks in coloured aprons, dishes and copper pots of different sizes, hats from low to very tall, and a bubble over each head" width="100%">
 
 ### Put your logos on the team
 
-In the Workshop, each robot wears its project's logo, and its screens pile up with the turns.
+In Robot Workshop, each robot wears its project's logo, and its screens pile up with the turns.
 
-<img src="docs/img/workshop.png" alt="Workshop: robots of five shapes at their desks, each with its project's logo on the chest and one to three screens" width="100%">
+<img src="docs/img/workshop.png" alt="Robot Workshop: robots of five shapes at their desks, each with its project's logo on the chest and one to three screens" width="100%">
 
 ### Go from a card to its project
 
 Hover, focus or touch a character to get the project's name and its public links.
 
-<img src="docs/img/bubble.png" alt="Queue: a bubble over a robot with the name Corner Shop and two links" width="100%">
+<img src="docs/img/bubble.png" alt="Robot House: a bubble over a robot with the name Corner Shop and two links" width="100%">
 
 <sub>Demo data. Every scene plays in the [live demo](https://zacaria.github.io/havesome-factories/playground/), published from `main`.</sub>
 

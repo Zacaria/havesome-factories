@@ -176,7 +176,7 @@ function Split() {
   return <div ref={box}>
     <div className="names"><span>{nameOf('forge')}</span><span>{nameOf('trattoria')}</span></div>
     <div className="split"><Scene factory="forge" state={stateOf(t,projects)}/><Scene className="over" factory="trattoria" state={stateOf(t,projects)}/><i className="edge"/></div>
-    <input className="cut" type="range" min="0" max="100" step="any" defaultValue="50" ref={slider} aria-label="Compare the Forge and the Trattoria" onPointerDown={() => setAuto(false)} onChange={e => { setAuto(false); setCut(e.target.value); }}/>
+    <input className="cut" type="range" min="0" max="100" step="any" defaultValue="50" ref={slider} aria-label="Compare Neo-Tokyo Rooftop and Italian Kitchen" onPointerDown={() => setAuto(false)} onChange={e => { setAuto(false); setCut(e.target.value); }}/>
   </div>;
 }
 mount('split',<Split/>);

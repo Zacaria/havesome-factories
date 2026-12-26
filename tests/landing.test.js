@@ -18,7 +18,8 @@ test('the landing page: every demonstration answers, what is copied works, old d
       const go = id => p.locator('#' + id).evaluate(el => { document.documentElement.style.scrollBehavior = 'auto'; el.scrollIntoView(); });
 
       await go('scenes'); await p.locator('#lift .forge-stage').waitFor();
-      await p.getByRole('tab',{name:/Queue/}).first().click(); await p.locator('#lift .house-plan').waitFor();
+      assert.deepEqual(await p.locator('#lift [role=tab]').evaluateAll(all => all.map(el => el.lastChild.textContent)),['Neo-Tokyo Rooftop','French Kitchen','Italian Kitchen','Robot Workshop','Robot House']);
+      await p.getByRole('tab',{name:/Robot House/}).first().click(); await p.locator('#lift .house-plan').waitFor();
       assert.deepEqual(await p.locator('[data-scene]:visible').evaluateAll(all => all.map(el => el.dataset.scene)),['queue']);
       await p.keyboard.press('Home'); await p.locator('#lift .forge-stage').waitFor();
 
@@ -28,9 +29,9 @@ test('the landing page: every demonstration answers, what is copied works, old d
       await field.click(); assert.notEqual(await field.getAttribute('aria-pressed'),before); assert.equal(await p.getByLabel('thinking of a1').count(),before === 'true' ? 0 : 1);
 
       await go('capabilities'); const board = p.locator('#board'), line = p.locator('#off code');
-      await board.getByRole('tab',{name:'Queue'}).click(); await board.locator('.house-plan').waitFor();
+      await board.getByRole('tab',{name:'Robot House'}).click(); await board.locator('.house-plan').waitFor();
       assert.deepEqual(await board.getByRole('switch',{disabled:true}).evaluateAll(all => all.map(el => el.querySelector('b').textContent)),['model','turns','thinking','delivered']);
-      await board.getByRole('tab',{name:'Workshop'}).click(); await board.locator('.label-exit').waitFor();
+      await board.getByRole('tab',{name:'Robot Workshop'}).click(); await board.locator('.label-exit').waitFor();
       for (const one of await board.getByRole('switch',{checked:false}).all()) await one.click();
       assert.match(await board.locator('.label-exit').innerText(),/Done\s*12/);
       await board.getByRole('switch',{name:/delivered/}).click(); assert.match(await board.locator('.label-exit').innerText(),/Exit/);
@@ -42,7 +43,7 @@ test('the landing page: every demonstration answers, what is copied works, old d
       for (const [i,block] of blocks.entries()) { await p.locator('.copy').nth(i).click(); await p.locator('.copy').nth(i).filter({hasText:'Copied'}).waitFor(); assert.equal(await p.evaluate(() => navigator.clipboard.readText()),block); }
       const shown = p.frameLocator('.window iframe'); await shown.locator('.forge-bot.is-work[aria-label*="Write the welcome email"]').waitFor(); assert.equal(await shown.locator('.forge-bot').count(),3);
 
-      await go('contribute'); await p.locator('#split .forge-stage').nth(1).waitFor(); await p.getByLabel(/^Compare/).fill('20'); assert.equal(await p.locator('#split > div').evaluate(el => el.style.getPropertyValue('--cut')),'20%');
+      await go('contribute'); await p.locator('#split .forge-stage').nth(1).waitFor(); await p.getByLabel('Compare Neo-Tokyo Rooftop and Italian Kitchen').fill('20'); assert.equal(await p.locator('#split > div').evaluate(el => el.style.getPropertyValue('--cut')),'20%');
       assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),'overflow ' + width);
       for (const href of await p.locator('a[href^="#"]').evaluateAll(all => all.map(a => a.getAttribute('href')))) assert.equal(await p.locator(href).count(),1,href);
 

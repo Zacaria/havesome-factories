@@ -13,7 +13,7 @@ const LABELS = {
   more:'{count} more, enlarge to see them', later:'{count} more scheduled later', closes:'closes after this card', private:'Private',
   thinkingLight:'light thinking', thinkingNormal:'normal thinking', thinkingIntense:'intense thinking',
   delivered:'Done', free:'free',
-  projects:'Projects', allProjects:'Show every project', failed:'This scene could not load: the queue is shown instead.', retry:'Retry'
+  projects:'Projects', allProjects:'Show every project', failed:'This scene could not load: Robot House is shown instead.', retry:'Retry'
 };
 export const labeller = labels => (key, params = {}) => String((labels && labels[key]) ?? LABELS[key]).replace(/\{(\w+)\}/g,(match,name) => params[name] ?? match);
 
