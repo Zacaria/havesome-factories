@@ -97,7 +97,7 @@ npm run demo     # fictional team on http://localhost:4173/playground/
 npm test         # builds, then checks the API and every scene in a browser
 ```
 
-A new scene or a new look is welcome: [how to add one](docs/develop.md).
+A new scene or a new look is welcome: [how to add one](docs/develop.md). See [Contributing](CONTRIBUTING.md) for commit and pull request titles.
 
 ## Contributors
 

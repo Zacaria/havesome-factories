@@ -1,0 +1,19 @@
+name: PR title
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+permissions:
+  contents: read
+jobs:
+  title:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Conventional Commit title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        shell: bash
+        run: |
+          if [[ ! "$PR_TITLE" =~ ^[a-z]+(\([^()[:space:]]+\))?!?:\ [^[:space:]].*$ ]]; then
+            printf '%s\n' 'Use a Conventional Commit title, e.g. feat(queue): show waiting cards.' >&2
+            exit 1
+          fi
