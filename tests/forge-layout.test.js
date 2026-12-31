@@ -10,9 +10,9 @@ const crew=(work,side)=>({...empty(),work:Array.from({length:work},(_,i)=>({id:'
 const crosses=(a,b,w)=>{for(let i=0;i<=200;i++){const x=a.x+(b.x-a.x)*i/200,y=a.y+(b.y-a.y)*i/200;if(w.flat?x>w.from&&x<w.to&&Math.abs(y-w.y-w.tall)<1:y>w.from+9&&y<w.to&&Math.abs(x-w.x)<3)return true;}return false;};
 for(const width of [336,390,700,882,1264])for(const big of [false,true])test(`one goes from zone to zone by the doors, never through a wall: ${width}${big?' enlarged':''}`,()=>{
  const {doors,walls,out,rooms,placed}=forgeLayout(crew(6,2),{drawn:8,open:8},{width,big}), stands={outside:[doors[0].pa],exit:[out]};
- for(const p of placed.values()){const r=rooms[p.kind];assert.ok(p.x>r.x&&p.x<r.x+r.w&&p.y>r.y&&p.y<r.y+r.h);(stands[p.kind]||=[]).push(p);}
+ for(const p of placed.values()){const r=rooms[p.kind];assert.ok(p.x>r.x&&p.x<r.x+r.w&&p.y>r.y&&p.y<r.y+r.h);stands[p.kind]||=[];stands[p.kind].push(p);}
  for(const from of Object.keys(stands))for(const to of Object.keys(stands))if(from!==to)for(const a of stands[from])for(const b of stands[to]){
-  const path=[a,...forgeWay(doors,from,to),b];assert.equal(path.at(-2).room,to);path.slice(1).forEach((p,i)=>walls.forEach(w=>assert.ok(!crosses(path[i],p,w),`${from} to ${to}: ${JSON.stringify([path[i],p,w])}`)));
+  const path=[a,...forgeWay(doors,from,to),b];assert.equal(path.at(-2).room,to);path.slice(1).forEach((p,i)=>void walls.forEach(w=>void assert.ok(!crosses(path[i],p,w),`${from} to ${to}: ${JSON.stringify([path[i],p,w])}`)));
  }
  assert.ok(!forgeWay(doors,'work','exit').some(p=>p.room==='mine'||p.room==='blocked'),'a delivery crosses no other zone');
 });

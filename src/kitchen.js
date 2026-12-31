@@ -41,7 +41,7 @@ export const kitchen = ({heads, hats, dish, parcel, beside = false, low = 1}) =>
     const mid = left + Math.round(w / 2);
     R(left - 1,top,w + 2,h,INK); R(left,top - 1,w,h + 2,INK); if (side) R(side > 0 ? left - 4 : left + w,top + h - 7,4,5,INK); else { R(mid - 3,top + h,6,3,INK); R(mid - 1,top + h + 3,2,1,INK); }
     R(left,top,w,h,'#fff4dc'); if (side) R(side > 0 ? left - 3 : left + w - 1,top + h - 6,4,3,'#fff4dc'); else R(mid - 2,top + h,4,2,'#fff4dc');
-    rows.forEach((row,j) => [...row].forEach((c,i) => { if (c === '#') { g.fillStyle = '#b3261e'; g.fillRect(left + 2 + i * k,top + 2 + j * k,k,k); } }));
+    rows.forEach((row,j) => void [...row].forEach((c,i) => { if (c === '#') { g.fillStyle = '#b3261e'; g.fillRect(left + 2 + i * k,top + 2 + j * k,k,k); } }));
   }
 
   function actor(a, t) {

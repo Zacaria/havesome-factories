@@ -69,9 +69,9 @@ export function forgeDecor({width:W, height:H, vertical, rooms, seats, lanes, wa
   R(0,SKY - 3,W,4,ledge[0]); R(0,SKY - 3,W,1,ledge[1]); R(0,SKY + 1,W,1,ledge[2]);
 
   // Zones are told apart by what closes them, never by the floor: those farther up first, so that nearer walls stand in front.
-  walls.slice().sort((a,b) => (a.flat ? a.y : a.to) - (b.flat ? b.y : b.to)).forEach(wall => paintWall(R,theme,wall,waiting));
+  walls.slice().sort((a,b) => (a.flat ? a.y : a.to) - (b.flat ? b.y : b.to)).forEach(wall => void paintWall(R,theme,wall,waiting));
   // A threshold on the floor at each door.
-  doors.forEach(({flat,x,y,from,to,tall}) => flat ? R(from + 2,y + tall,to - from - 4,3,...threshold) : [-9,4].forEach(a => R(x + a,from + 3,4,to - from - 6,...threshold)));
+  doors.forEach(({flat,x,y,from,to,tall}) => void (flat ? R(from + 2,y + tall,to - from - 4,3,...threshold) : [-9,4].forEach(a => void R(x + a,from + 3,4,to - from - 6,...threshold))));
   R(0,H - 2.5,W,2.5,front[0]); R(0,H - 2.5,W,.5,front[1]);
 
   // The way out: a door and its green mat.

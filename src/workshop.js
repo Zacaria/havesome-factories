@@ -19,7 +19,7 @@ function Plan({layout, work, seats, max, closing, wait, stuck}) {
   box(rooms.scheduled,'shop-later'); if (wait) box(rooms.mine,'shop-yours'); if (stuck) box(rooms.blocked,'shop-stuck');
   if (belt) {
     const y = belt.y; box({x:0,y,w:W,h:belt.h},'plan-hall'); out.push(h('path',{key:'belt',d:`M-14 ${y + belt.h / 2}H${W}`,className:'shop-belt'}));
-    [o.x,rooms.mine.x,rooms.exit.x].forEach(x => wall(`M${x} 0V${y}M${x} ${y + belt.h}V${H}`));
+    [o.x,rooms.mine.x,rooms.exit.x].forEach(x => void wall(`M${x} 0V${y}M${x} ${y + belt.h}V${H}`));
   } else wall(`M0 ${o.y}H${W}M0 ${rooms.mine.y}H${W}M${rooms.scheduled.x} 0V${o.y}M${rooms.blocked.x} ${rooms.mine.y}V${H}M${rooms.exit.x} ${rooms.mine.y}V${H}`);
   // The parcels already delivered.
   const e = rooms.exit, floor = H - 5; [[-1,0],[0,0],[-1,1]].forEach(([i,j]) => { if (j && !belt) return; const x = Math.round(e.x + e.w / 2 + i * 18 + 1), y = floor - 13 - j * 14; out.push(h('g',{key:'box' + i + j,shapeRendering:'crispEdges'},px(x - 1,y - 1,18,15,'black'),px(x,y,16,13,'#c08a45'),px(x,y,16,2,'#e5b774'),px(x + 6,y,4,13,'#93652c'))); });
@@ -54,7 +54,7 @@ export function Workshop({house, desks, delivered, t, card, big, onMore}) {
   const root = useRef(null), {width,tall} = useSize(root,big), {max,seats,total,closing} = houseSeats(house,desks);
   const counts = Object.fromEntries(HOUSE_KINDS.map(kind => [kind,house[kind].length]));
   const layout = workshopLayout({width:width || 800,max:total,counts,big,tall}), placed = new Map();
-  HOUSE_KINDS.forEach(kind => house[kind].forEach((item,i) => {
+  HOUSE_KINDS.forEach(kind => void house[kind].forEach((item,i) => {
     if (kind !== 'work' && i >= layout.places[kind].shown) return;
     const scale = kind === 'work' ? layout.scale : layout.side; placed.set(houseKey(item),{item,kind,at:layout.spot(kind,kind === 'work' ? seats[i] : i),size:30 * scale,tall:23 * scale});
   }));

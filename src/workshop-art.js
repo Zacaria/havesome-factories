@@ -14,8 +14,8 @@ function part(draw, outline = true) {
   const plate = (x, y, w, ht) => { r(x,y,w,ht,'c'); r(x,y,w,1,'l'); for (let j = 1; j < ht; j++) for (let i = 0; i < w; i++) if ((i / w * .6 + j / ht * .6) * .82 - .12 > (BAYER[(j & 3) * 4 + (i & 3)] + .5) / 16) r(x + i,y + j,1,1,'d'); };
   draw({r,line,plate});
   const tones = new Map(), add = (tone, x, y) => { if (!tones.has(tone)) tones.set(tone,new Map()); const rows = tones.get(tone); if (!rows.has(y)) rows.set(y,[]); rows.get(y).push(x); };
-  if (outline) { const edge = new Set(); cells.forEach((_,k) => [1,-1,100,-100].forEach(d => { if (!cells.has(k + d)) edge.add(k + d); })); edge.forEach(k => add('ink',k % 100 - 50,Math.floor(k / 100) - 40)); }
-  cells.forEach((tone,k) => add(tone,k % 100 - 50,Math.floor(k / 100) - 40));
+  if (outline) { const edge = new Set(); cells.forEach((_,k) => void [1,-1,100,-100].forEach(d => { if (!cells.has(k + d)) edge.add(k + d); })); edge.forEach(k => void add('ink',k % 100 - 50,Math.floor(k / 100) - 40)); }
+  cells.forEach((tone,k) => void add(tone,k % 100 - 50,Math.floor(k / 100) - 40));
   return Array.from(tones,([tone,rows]) => {
     let d = ''; rows.forEach((xs,y) => { xs.sort((a,b) => a - b); for (let i = 0, from = 0; i < xs.length; i++) if (xs[i + 1] !== xs[i] + 1) { d += `M${xs[from]} ${y}h${i - from + 1}v1h-${i - from + 1}z`; from = i + 1; } });
     return h('path',{key:tone,d,fill:`var(--${tone})`});
@@ -41,8 +41,8 @@ function haloOf([cx,cy], level) {
 // `float`: everything hovers.
 const ROBOTS = {
   haiku:() => ({tile:[-5,-14],head:[.5,-17],float:true,parts:[
-    ['',part(({r,plate}) => { [-9,9].forEach(x => r(x - 1,-17,3,3,'iron')); r(-9,-14,19,2,'iron'); r(-4,-19,9,4,'s'); r(-4,-19,9,3,'ink'); plate(-6,-15,12,12); r(-5,-3,2,2,'iron'); r(3,-3,2,2,'iron'); })],
-    ['w-blade',part(({r}) => [-9,9].forEach(x => r(x - 3,-18,7,1,'s')))],['w-blade w-turned',part(({r}) => [-9,9].forEach(x => r(x - 1,-18,3,1,'s')))],eyes(-4,-19,9)]}),
+    ['',part(({r,plate}) => { [-9,9].forEach(x => void r(x - 1,-17,3,3,'iron')); r(-9,-14,19,2,'iron'); r(-4,-19,9,4,'s'); r(-4,-19,9,3,'ink'); plate(-6,-15,12,12); r(-5,-3,2,2,'iron'); r(3,-3,2,2,'iron'); })],
+    ['w-blade',part(({r}) => [-9,9].forEach(x => void r(x - 3,-18,7,1,'s')))],['w-blade w-turned',part(({r}) => [-9,9].forEach(x => void r(x - 1,-18,3,1,'s')))],eyes(-4,-19,9)]}),
   sonnet:() => ({tile:[-5,-14],head:[0,-17],parts:[
     ['w-leg',part(({r}) => r(-5,-3,3,3,'iron'))],['w-leg w-other',part(({r}) => r(2,-3,3,3,'iron'))],
     ['',part(({r,plate}) => { r(-8,-14,2,7,'a'); r(-9,-8,3,2,'s'); plate(-6,-15,12,12); })],
@@ -64,7 +64,7 @@ const built = new Map(), robotOf = model => { if (!built.has(model)) built.set(m
 // The ground behind a logo: dark, light or grey, whichever leaves its edge the most visible. Only the edge counts: the
 // rest of the logo never touches the ground. An image that cannot be read gets the grey, where black and white both show.
 const GROUNDS = {dark:'#0b0e13',light:'#ffffff',grey:'#767676'}, grounds = new Map();
-const light = (r, g, b) => { const [x,y,z] = [r,g,b].map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * x + .7152 * y + .0722 * z; };
+const light = (r, g, b) => { const [x,y,z] = [r,g,b].map(v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * x + .7152 * y + .0722 * z; };
 const LEVELS = {dark:light(11,14,19),light:1,grey:light(118,118,118)};
 export function groundOf(data, size) {
   const alpha = (x, y) => x < 0 || y < 0 || x >= size || y >= size ? 0 : data[(y * size + x) * 4 + 3], lost = {dark:0,light:0,grey:0}; let edge = 0;

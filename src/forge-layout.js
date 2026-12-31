@@ -29,7 +29,7 @@ function seatCards(work, places) {
   work.forEach(item => {
     const key = houseKey(item); if (forgeSeats.has(key)) return;
     let seat = 0; while (used.has(seat)) seat++;
-    if (seat >= places) return rest.push(item);
+    if (seat >= places) { rest.push(item); return; }
     used.add(seat); forgeSeats.set(key,seat);
   });
   return rest;
@@ -142,7 +142,7 @@ function forgeLayout(house, desks, {width, big = false, tall = 0, tables = false
       return spot(kind === 'ready' && !vertical ? r.x + r.w - x : r.x + x,r.y + y,1,big ? 1 : .8,roomy,step,big ? 78 : 60);
     };
     if (tables && kind === 'ready' && roomy) lanes.ready = {xs:Array.from({length:Math.min(n,Math.max(1,shown))},(_,i) => at(i).x - 20),y:at(0).y + AISLE,front:AISLE};
-    list.slice(0,shown).forEach((item,i) => placed.set(houseKey(item),{key:houseKey(item),item,kind,...at(i)}));
+    list.slice(0,shown).forEach((item,i) => void placed.set(houseKey(item),{key:houseKey(item),item,kind,...at(i)}));
     if (shown < list.length) chips.push({kind,items:list.slice(shown),x:at(shown).x,y:at(shown).y - 18});
   }
   // Outside: into the lift on the right, out by the kitchen's back door, or down past the edge.

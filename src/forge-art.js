@@ -44,7 +44,7 @@ export function auraOfFrame(sheet, frame, level, flicker, low, build) {
   // `low`: rows are close, the flames must not hide the heroes behind.
   const {side,colours} = FLAMES[level], up = FLAMES[level].up * (low ? .7 : 1), w = Math.ceil(sheet.w / 2), h = Math.ceil(sheet.h / 2), W = w + AURA.left * 2, H = h + AURA.top;
   const source = sheet.canvas.getContext('2d').getImageData(frame * sheet.w,0,sheet.w,sheet.h).data, body = new Uint8Array(W * H), heat = new Float32Array(W * H);
-  let seed = frame * 7919 + level * 104729 + flicker * 1299709 + 1; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  let seed = frame * 7919 + level * 104729 + flicker * 1299709 + 1; const rnd = () => { seed = seed * 16807 % 2147483647; return seed / 2147483647; };
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (source[(Math.min(sheet.h - 1,y * 2) * sheet.w + Math.min(sheet.w - 1,x * 2)) * 4 + 3] > 128) body[(y + AURA.top) * W + x + AURA.left] = 1;
   // Each column burns to its own height. The first level only burns here and there.
   const lick = Array.from({length:W},(_,x) => .45 + rnd() * .75 + (x % 5 === flicker ? .25 : 0)), patches = Array.from({length:W * H},() => rnd() > .7);

@@ -67,7 +67,7 @@ function houseLayout({width, max, counts = {}, big = false, tall = 0}) {
 const houseKey = item => item.id;
 // What changed between two readings: who moved, who arrived, who left (delivered or not).
 function houseMoves(prev, next) {
-  const index = house => { const m = new Map(); HOUSE_KINDS.forEach(kind => house[kind].forEach(item => m.set(houseKey(item),{kind,item}))); return m; };
+  const index = house => { const m = new Map(); HOUSE_KINDS.forEach(kind => void house[kind].forEach(item => void m.set(houseKey(item),{kind,item}))); return m; };
   const before = index(prev), after = index(next), done = new Set((next.done || []).map(houseKey)), moves = [];
   after.forEach(({kind,item},key) => { const old = before.get(key); if (!old || old.kind !== kind) moves.push({key,item,from:old ? old.kind : null,to:kind}); });
   before.forEach(({kind,item},key) => { if (!after.has(key)) moves.push({key,item,from:kind,to:done.has(key) ? 'delivered' : kind === 'ready' || kind === 'scheduled' ? 'away' : 'exit'}); });
