@@ -47,7 +47,7 @@ export function forgeStage(canvas, root, theme) {
       opened.set(key,open); forgeDoor(R,theme.decor,d,open);
     });
     // Whoever walks behind a table is hidden by it.
-    [...actors.values(),...cast.stations(shut,Array.from(actors.values()))].sort((a,b) => a.y - b.y || a.x - b.x).forEach(a => a.draw ? a.draw() : cast.actor(a,t));
+    [...actors.values(),...cast.stations(shut,Array.from(actors.values()))].sort((a,b) => a.y - b.y || a.x - b.x).forEach(a => void (a.draw ? a.draw() : cast.actor(a,t)));
   }
 
   const length = (from, path) => path.reduce((sum,p,i) => sum + Math.hypot(p.x - (i ? path[i - 1] : from).x,p.y - (i ? path[i - 1] : from).y),0);
@@ -67,7 +67,7 @@ export function forgeStage(canvas, root, theme) {
     });
     actors.forEach((a,key) => {
       if (layout.placed.has(key) || a.vanish) return;
-      if (still) return void actors.delete(key);
+      if (still) { actors.delete(key); return; }
       const from = {x:a.x,y:a.y,seated:!!layout.lanes[a.kind] && !a.path.length}; a.vanish = true;
       const to = moves.get(key)?.to, chip = layout.chips.find(c => c.items.some(item => houseKey(item) === key));
       // Still here, only past the last place: to the « +N ». Otherwise out, by the entrance if it never started.

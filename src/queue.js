@@ -121,7 +121,7 @@ export function Queue({house, desks, t, card, big, onMore}) {
   const {max,seats,total,closing} = houseSeats(house,desks);
   const counts = {ready:house.ready.length,scheduled:house.scheduled.length,mine:house.mine.length,blocked:house.blocked.length};
   const layout = houseLayout({width:width || 800,max:total,counts,big,tall}), placed = new Map();
-  HOUSE_KINDS.forEach(kind => house[kind].forEach((item,i) => { if (kind !== 'work' && i >= layout.places[kind].shown) return; placed.set(houseKey(item),{item,kind,at:layout.spot(kind,kind === 'work' ? seats[i] : i),size:kind === 'work' ? layout.size : layout.places[kind].size}); }));
+  HOUSE_KINDS.forEach(kind => void house[kind].forEach((item,i) => { if (kind !== 'work' && i >= layout.places[kind].shown) return; placed.set(houseKey(item),{item,kind,at:layout.spot(kind,kind === 'work' ? seats[i] : i),size:kind === 'work' ? layout.size : layout.places[kind].size}); }));
   const [leaving,drop] = useMoves({root,house,placed,layout,width});
   const mineOn = house.mine.length > 0, room = (kind,r,label,more) => h('span',{key:'l' + kind,className:'house-label label-' + kind,style:{left:r.x + 7,top:r.y + (big ? 8 : 5),maxWidth:r.w - 9}},label,more);
   const chips = ['ready','mine','blocked','scheduled'].map(kind => { const p = layout.places[kind], extra = counts[kind] - p.shown; if (extra <= 0) return null; const at = p.at(p.shown); return h(onMore ? 'button' : 'span',{key:'m' + kind,...moreProps(t,extra,onMore),className:'house-more',style:{left:at.x,top:at.y,width:p.size,height:p.size}},'+' + extra); });

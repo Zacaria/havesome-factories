@@ -14,7 +14,7 @@ export function Forge(props) {
   const root = useRef(null), stage = useRef(null), canvas = useRef(null), engine = useRef(null), [size,setSize] = useState(null), [picked,setPicked] = useState(null), [failed,setFailed] = useState(false);
   const layout = forgeLayout(house,desks,{width:size?.width || 800,big,tall:size?.tall,tables}), {z,rooms} = layout, placed = Array.from(layout.placed.values());
   const projects = new Map();
-  KINDS.forEach(kind => house[kind].forEach(item => {
+  KINDS.forEach(kind => void house[kind].forEach(item => {
     const key = forgeProject(item); if (!key) return;
     if (!projects.has(key)) projects.set(key,{key,name:item.project,colour:item.colour,work:0,ready:0,mine:0,blocked:0,scheduled:0});
     projects.get(key)[kind]++;

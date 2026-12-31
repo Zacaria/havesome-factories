@@ -9,12 +9,14 @@ const mount = (id, node) => createRoot(document.getElementById(id)).render(node)
 // Is this element on screen, give or take `margin`?
 function useSeen(ref, margin = '0px') {
   const [seen,setSeen] = useState(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Observe the mounted element once; changing dependencies would restart the scene.
   useEffect(() => { const io = new IntersectionObserver(list => setSeen(list.at(-1).isIntersecting),{rootMargin:margin}); io.observe(ref.current); return () => io.disconnect(); },[]);
   return seen;
 }
 // Runs `step` every `ms` while the element is on screen.
 function useStory(ref, step, ms, on = true) {
   const seen = useSeen(ref), last = useRef(step); last.current = step;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Keep the story timer stable while its callback updates through a ref.
   useEffect(() => { if (!seen || !on) return; const timer = setInterval(() => last.current(),ms); return () => clearInterval(timer); },[seen,on]);
 }
 // A real scene, drawn once the reader comes near it.
@@ -44,6 +46,7 @@ function Tower() {
     const y = floors.current[f].offsetTop + floors.current[f].offsetHeight - cabin.current.offsetHeight - 8, far = Math.abs(at.current - f); at.current = f;
     await animate(cabin.current,{y},{duration:.9 + far * .55,ease:[.45,0,.2,1]});
   };
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Run the elevator story once rather than restarting it on renders.
   useEffect(() => {
     let on = true;
     (async () => {
@@ -59,7 +62,7 @@ function Tower() {
   },[]);
   useEffect(() => { lit = calls == null ? null : floors.current[calls]; },[calls]);
   return <>
-    <div className="roof" aria-hidden="true"><svg viewBox="0 0 700 84" preserveAspectRatio="xMidYMax slice" shapeRendering="crispEdges">
+    <div className="roof" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 700 84" preserveAspectRatio="xMidYMax slice" shapeRendering="crispEdges">
       <path fill="#22324a" d="M40 40h64v34H40zM48 32h48v8H48zM46 74h6v10h-6zM92 74h6v10h-6zM330 54h120v30H330zM600 0h4v84h-4zM586 16h32v3h-32zM590 30h24v3h-24zM520 62h40v22h-40zM0 78h700v6H0z"/><path fill="#31455f" d="M40 46h64v3H40zM40 58h64v3H40zM338 62h30v4h-30zM338 70h30v4h-30zM380 62h30v4h-30zM380 70h30v4h-30z"/><path fill="#ff6f61" d="M599 0h6v6h-6z"/></svg></div>
     <div className="shaft"><div className="cabin" ref={cabin}><i/>You</div></div>
     <div className="floors">{TOWER.map((id,i) => <section key={id} className={'floor' + (calls === i ? ' calls' : '')} ref={el => { floors.current[i] = el; }}>
@@ -129,8 +132,10 @@ function Bench() {
   },2600,auto);
   const shown = cards.map(c => Object.fromEntries(Object.entries(c).filter(([k]) => k === 'id' || k === 'room' || on.includes(k)))), used = [...new Set(cards.map(c => c.project))];
   const value = (c, i, k) => <><span>{k}: </span>{typeof c[k] === 'string' && "'"}<select aria-label={`${k} of ${c.id}`} value={c[k]} onChange={e => set(i,k,VALUES[k].find(v => String(v) === e.target.value))}>{VALUES[k].map(v => <option key={v}>{v}</option>)}</select>{typeof c[k] === 'string' && "'"}</>;
+  // biome-ignore lint/a11y/noStaticElementInteractions: The wrapper observes bubbled interaction from its interactive children.
   return <div className="bench" ref={box} onPointerDown={() => setAuto(false)} onKeyDown={() => setAuto(false)}>
     <div>
+      {/* biome-ignore lint/a11y/useSemanticElements: The labelled button group avoids fieldset layout changes. */}
       <div className="fields" role="group" aria-label="Fields of a card">{FIELDS.map(f => <button key={f} type="button" aria-pressed={on.includes(f)} onClick={() => setOn(on.includes(f) ? on.filter(x => x !== f) : [...on,f])}>{f}</button>)}</div>
       <div className="code live"><pre><code>
         <span className="line"><span className="kw">const</span> state = {'{'}</span><span className="line">{'  cards: ['}</span>
@@ -158,6 +163,7 @@ function Board() {
   const hidden = can.filter(c => off.includes(c));
   // The line under the switches is the one to copy.
   useEffect(() => { document.querySelector('#off code').textContent = `<Factory factory="${id}" state={state}${hidden.length ? ` capabilities={{ ${hidden.map(c => c + ': false').join(', ')} }}` : ''} />`; });
+  // biome-ignore lint/a11y/noStaticElementInteractions: The wrapper observes bubbled interaction from its interactive children.
   return <div className="board" ref={box} onPointerDown={() => setAuto(false)} onKeyDown={() => setAuto(false)}>
     <Tabs className="tabs" label="Scene" value={id} onPick={setId}/>
     <div>{NAMES.map(name => <button key={name} type="button" className="switch" role="switch" aria-checked={can.includes(name) && !off.includes(name)} disabled={!can.includes(name)} onClick={() => setOff(off.includes(name) ? off.filter(x => x !== name) : [...off,name])}><i/><b>{name}</b><span>{can.includes(name) ? EFFECTS[id][name] : 'Not in this scene'}</span></button>)}</div>
@@ -181,7 +187,7 @@ function Split() {
 }
 mount('split',<Split/>);
 
-document.querySelectorAll('.copy').forEach(button => button.addEventListener('click',async () => {
+document.querySelectorAll('.copy').forEach(button => void button.addEventListener('click',async () => {
   await navigator.clipboard.writeText(button.parentElement.querySelector('code').textContent + '\n');
   button.textContent = 'Copied'; button.classList.add('done'); setTimeout(() => { button.textContent = 'Copy'; button.classList.remove('done'); },2000);
 }));

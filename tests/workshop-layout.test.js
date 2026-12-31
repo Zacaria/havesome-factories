@@ -9,7 +9,7 @@ test('the workshop is never higher than the queue, and its stations never touch'
     const counts = {ready:4,scheduled:6,mine:2,blocked:2}, at = JSON.stringify({width,max,big}), l = workshopLayout({width,max,counts,big,tall:700});
     assert(l.height <= houseLayout({width,max,counts,big,tall:700}).height,at); assert.equal(l.desks.length,max,at);
     // A robot is 28 cells wide and 23 high with its outline.
-    l.desks.forEach((d,i) => { assert(d.x - 15 * l.scale >= 0 && d.x + 15 * l.scale <= width && d.y - 11.5 * l.scale >= 0 && d.y + 11.5 * l.scale <= l.height,at); l.desks.slice(i + 1).forEach(o => assert(Math.abs(o.x - d.x) >= 28 * l.scale || Math.abs(o.y - d.y) >= 23 * l.scale,at)); });
+    l.desks.forEach((d,i) => { assert(d.x - 15 * l.scale >= 0 && d.x + 15 * l.scale <= width && d.y - 11.5 * l.scale >= 0 && d.y + 11.5 * l.scale <= l.height,at); l.desks.slice(i + 1).forEach(o => void assert(Math.abs(o.x - d.x) >= 28 * l.scale || Math.abs(o.y - d.y) >= 23 * l.scale,at)); });
     if (max <= 16) assert(l.scale >= (width === 640 || width === 700 ? 1.5 : 2),at);
     if (big) assert(['ready','scheduled','mine','blocked'].every(kind => l.places[kind].shown === counts[kind]),at);
   }

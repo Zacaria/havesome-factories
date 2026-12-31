@@ -170,8 +170,8 @@ for(const width of [1280,390]) for(const n of [6,16]) test(`workshop ${n} at wor
  const state=crew(n);await show(p,{factory:'queue',state});await p.locator('.house-plan').waitFor();const height=await p.locator('.house').evaluate(e=>e.offsetHeight);
  await show(p,{factory:'workshop',state,onCard:()=>{}});await p.locator('.shop').waitFor();await p.waitForTimeout(100);assert.ok(await p.locator('.shop').evaluate(e=>e.offsetHeight)<=height);assert.ok(await fits(p));
  for(let shot=0;shot<6;shot++){const bots=await painted(p),work=bots.filter(b=>b.work),words=await texts(p);assert.equal(work.length,n);
-  work.forEach((a,i)=>work.slice(i+1).forEach(b=>assert.ok(!touch(a,b),`${a.id} touches ${b.id}`)));words.forEach(w=>bots.forEach(b=>assert.ok(!touch(w,b),`${b.id} on « ${w.id} »`)));
-  words.forEach((w,i)=>words.slice(i+1).forEach(o=>assert.ok(!touch(w,o),`« ${w.id} » on « ${o.id} »`)));assert.ok(words.every(w=>w.z>4));await p.waitForTimeout(170);}
+  work.forEach((a,i)=>void work.slice(i+1).forEach(b=>void assert.ok(!touch(a,b),`${a.id} touches ${b.id}`)));words.forEach(w=>void bots.forEach(b=>void assert.ok(!touch(w,b),`${b.id} on « ${w.id} »`)));
+  words.forEach((w,i)=>void words.slice(i+1).forEach(o=>void assert.ok(!touch(w,o),`« ${w.id} » on « ${o.id} »`)));assert.ok(words.every(w=>w.z>4));await p.waitForTimeout(170);}
  assert.deepEqual(await p.locator('.house-label').evaluateAll(all=>all.filter(e=>e.scrollWidth>e.clientWidth).map(e=>e.textContent)),[]);
  await p.evaluate(()=>window.show({...window.props,big:true}));await p.waitForTimeout(100);await finger(p.locator('button.house-bot'));assert.ok(await fits(p));
 }));

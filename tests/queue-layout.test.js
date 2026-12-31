@@ -9,7 +9,7 @@ test('house plans retain their layout across sizes and crowds', () => {
     const at = JSON.stringify({width,max,big,height:l.height,size:l.size});
     assert.equal(l.desks.length,max,at);
     assert(l.size >= (big ? 44 : max > 16 ? 20 : 26),at);
-    l.desks.forEach((d,i) => { assert(inside(d,l.size/2,l),at); l.desks.slice(i+1).forEach(o => assert(Math.abs(o.x-d.x) >= l.size || Math.abs(o.y-d.y) >= l.size-1,'overlap '+at)); });
+    l.desks.forEach((d,i) => { assert(inside(d,l.size/2,l),at); l.desks.slice(i+1).forEach(o => void assert(Math.abs(o.x-d.x) >= l.size || Math.abs(o.y-d.y) >= l.size-1,'overlap '+at)); });
     if (!big) assert(l.height <= (l.vertical ? max <= 16 ? 380 : 460 : 240),at);
     if (!l.vertical) assert(l.rooms.office.w >= l.width * (big ? .45 : .5),at);
     for (const kind of Object.keys(counts)) {
