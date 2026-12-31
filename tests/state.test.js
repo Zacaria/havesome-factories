@@ -9,6 +9,12 @@ test('missing state is empty, with unspecified stations', () => {
   assert.deepEqual(desks,{max:null,blocked:false,open:null,drawn:0});
   assert.deepEqual(stateToHouse(null),{house,desks});
 });
+test('closedSlots adds stations after the cards at work when slots is omitted', () => {
+  const cards = [{id:'a',room:'work'},{id:'b',room:'ready'},{id:'c',room:'work'}];
+  assert.deepEqual(stateToHouse({cards,closedSlots:2}).desks,{max:null,blocked:false,open:2,drawn:4});
+  assert.deepEqual(stateToHouse({closedSlots:2}).desks,{max:null,blocked:false,open:0,drawn:2});
+  assert.deepEqual(stateToHouse({cards,slots:3,closedSlots:2}).desks,{max:3,blocked:false,open:3,drawn:5});
+});
 test('turns determine the same level in every scene',()=>{
   assert.deepEqual([0,19,20,49,50,99,100].map(turns=>levelOf({turns})),[0,0,1,1,2,2,3]);
   for(const turns of [undefined,null,-1,NaN,Infinity,'100',true]) assert.equal(levelOf({turns}),0,String(turns));

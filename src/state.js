@@ -20,6 +20,7 @@ export function stateToHouse(state, shown = FIELDS) {
     }
     house[card.room].push(item);
   }
-  const max = state.slots == null ? null : state.slots;
-  return {house, desks:{max, blocked:max === 0, open:max, drawn:max == null ? 0 : max + (state.closedSlots || 0)}};
+  const max = state.slots ?? null, closed = state.closedSlots || 0;
+  const open = max ?? (closed ? house.work.length : null);
+  return {house, desks:{max, blocked:max === 0, open, drawn:(open ?? 0) + closed}};
 }

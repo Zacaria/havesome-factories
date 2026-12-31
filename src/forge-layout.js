@@ -129,7 +129,9 @@ function forgeLayout(house, desks, {width, big = false, tall = 0, tables = false
     return spot(work.x + 4 + pitch * (col + .5) + (row % 2 ? shift : -shift),work.y + head + rowH * row + Math.min(rowH - (roomy ? 30 : 8),rowH / 2 + 34),row % 2 ? -1 : 1,scale,roomy,pitch,rowH); });
   const lanes = {};
   if (tables) { const front = roomy ? 10 : 6; lanes.work = {xs:Array.from({length:cols + 1},(_,i) => work.x + 4 + pitch * i),y:seats[0].y + front,front}; }
-  const rest = seatCards(house.work,places), placed = new Map(), chips = [];
+  // With one open station per worker, a departing card can leave a neighbour in a closed station.
+  const available = desks.max === null ? Math.min(places,house.work.length) : places;
+  const rest = seatCards(house.work,available), placed = new Map(), chips = [];
   house.work.forEach(item => { const key = houseKey(item), seat = forgeSeats.get(key); if (seat != null) placed.set(key,{key,item,kind:'work',seat,...seats[seat]}); });
   if (rest.length) chips.push({kind:'work',items:rest,x:work.x + work.w - 24,y:work.y + 12});
 
