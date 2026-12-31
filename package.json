@@ -9,7 +9,7 @@
     "build": "node build.mjs",
     "demo": "node build.mjs && node demo/serve.mjs",
     "test": "node build.mjs && node --test tests/*.test.js",
-    "version": "npx --yes --package conventional-changelog@8.1.3 --package conventional-changelog-conventionalcommits@10.4.3 conventional-changelog -p conventionalcommits && git add CHANGELOG.md"
+    "version": "npx --yes --package conventional-changelog@8.1.3 --package conventional-changelog-conventionalcommits@10.4.3 conventional-changelog -p conventionalcommits && node -e \"const f=require('fs'),p='CHANGELOG.md',t='# Changelog\\n\\n';f.writeFileSync(p,t+f.readFileSync(p,'utf8').replace(t,''))\" && git add CHANGELOG.md"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
