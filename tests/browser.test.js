@@ -106,6 +106,16 @@ for(const width of [1280,390]) for(const factory of ALL) test(`minimal contract 
  await show(p,{factory:'unknown',state:{cards:[]},labels:{workOf:'Working {count} of {slots}'}});await p.locator('.house-plan').waitFor();await show(p,{factory:'unknown',state:{slots:3,cards:[{id:'1',room:'work'}]},labels:{workOf:'Working {count} of {slots}'}});assert.match(await p.locator('.label-office').innerText(),/Working 1 of 3/);
 }));
 
+for(const factory of ALL) test(factory+' exposes a status without a title or action',async()=>withPage({},async p=>{
+ const status='blocked since 14:05';
+ await show(p,{factory,state:{cards:[{id:'s',room:'blocked',status},{id:'empty',room:'ready'}]}});
+ await waitScene(p); if(staged(factory)) await waitForge(p);
+ const card=p.getByRole('img',{name:status,exact:true});
+ assert.equal(await card.count(),1);
+ assert.equal(await card.getAttribute('title'),status);
+ assert.equal(await p.locator('[data-key="empty"]').getAttribute('aria-hidden'),'true');
+}));
+
 for (const factory of ALL) {
  const cards=[{id:'a',room:'work',title:'First',about:{name:'Example',links:[{kind:'site',url:'https://example.com/',label:'See the site'},{kind:'github',url:'https://github.com/example',label:'Source code'}]}},{id:'b',room:'work',title:'Second'}];
  const selector=!staged(factory)?'.house-bot':'.forge-bot';
