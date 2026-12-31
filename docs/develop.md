@@ -21,7 +21,7 @@ npm test         # builds, then checks the API and every scene in a browser
 
 ## Release
 
-1. `npm version minor --sign-git-tag -m "Release %s"`
+1. `npm version minor --sign-git-tag -m "chore: release %s"`, which also adds the version to `CHANGELOG.md`
 2. `git push --follow-tags`
 
 The tag runs the tests, then publishes the file and its fingerprint. A tag with a suffix, such as `v0.9.0-beta.1`, is published as a pre-release.

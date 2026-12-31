@@ -3,8 +3,11 @@ commit-msg:
     - name: commitlint
       run: npx --yes --package @commitlint/cli@21.3.0 --package @commitlint/config-conventional@21.3.0 commitlint --edit {1}
 pre-commit:
-  parallel: true
   jobs:
+    - name: format
+      glob: "*.{js,mjs,cjs,jsx,ts,tsx,css,json,yml,yaml}"
+      run: npx --yes @biomejs/biome@2.6.12 format --write --no-errors-on-unmatched {staged_files}
+      stage_fixed: true
     - name: biome
       glob: "*.{js,mjs,cjs,jsx,ts,tsx,css,html,svg,json}"
       run: npx --yes @biomejs/biome@2.6.12 lint --no-errors-on-unmatched {staged_files}
@@ -12,4 +15,4 @@ pre-push:
   parallel: true
   jobs:
     - name: biome
-      run: npx --yes @biomejs/biome@2.6.12 lint .
+      run: npx --yes @biomejs/biome@2.6.12 ci .
