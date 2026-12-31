@@ -5,6 +5,14 @@ import { houseLayout } from '../src/queue-layout.js';
 const empty=()=>({work:[],ready:[],scheduled:[],mine:[],blocked:[]});
 test('forge matches queue height across widths and slot counts',()=>{for(const width of [360,390,640,860,1280])for(const slots of [4,12,16,40]){const house=empty(),desks={drawn:slots,open:slots};const l=forgeLayout(house,desks,{width});assert.equal(l.height,houseLayout({width,max:slots}).height);}});
 test('work seats persist and sixteen cards fit at desktop and phone widths',()=>{for(const width of [390,1280]){const house=empty();house.work=Array.from({length:16},(_,i)=>({id:'worker'+i}));const desks={drawn:16,open:16};const first=forgeLayout(house,desks,{width});assert.equal(first.placed.size,16);house.work.reverse();const second=forgeLayout(house,desks,{width});for(const [id,p] of first.placed)assert.equal(second.placed.get(id).seat,p.seat);}});
+test('a card moves out of the extra closed stations when the work count falls',()=>{
+  const house={...empty(),work:[{id:'a'},{id:'b'}]};
+  forgeLayout(house,{max:null,open:2,drawn:4},{width:800});
+  house.work.shift();
+  const layout=forgeLayout(house,{max:null,open:1,drawn:3},{width:800});
+  assert.equal(layout.placed.get('b').seat,0);
+  assert.equal(layout.seats.length,3);
+});
 const crew=(work,side)=>({...empty(),work:Array.from({length:work},(_,i)=>({id:'w'+work+i})),...Object.fromEntries(['ready','scheduled','mine','blocked'].map(kind=>[kind,Array.from({length:side},(_,i)=>({id:kind+i}))]))});
 // Where the foot of a wall stands, a hero cannot walk.
 const crosses=(a,b,w)=>{for(let i=0;i<=200;i++){const x=a.x+(b.x-a.x)*i/200,y=a.y+(b.y-a.y)*i/200;if(w.flat?x>w.from&&x<w.to&&Math.abs(y-w.y-w.tall)<1:y>w.from+9&&y<w.to&&Math.abs(x-w.x)<3)return true;}return false;};
