@@ -2,6 +2,8 @@
 
 See [Develop](docs/develop.md) for setup, tests, and how to add a scene.
 
+Please follow the [Code of Conduct](CODE_OF_CONDUCT.md), and report vulnerabilities as described in the [security policy](SECURITY.md).
+
 ## Commit messages and pull request titles
 
 Use Conventional Commits: `type(scope)!: description`. Use a lowercase type, an optional nonempty scope without spaces, and an optional `!` for breaking changes. Write a nonempty description in English.
@@ -17,7 +19,13 @@ Run the checks locally:
 
 ```sh
 npx --yes --package @commitlint/cli@21.3.0 --package @commitlint/config-conventional@21.3.0 commitlint --from <base-sha> --to <head-sha> --verbose
-npx --yes @biomejs/biome@2.6.12 lint .
+npx --yes @biomejs/biome@2.6.12 format --write .   # formats the code
+npx --yes @biomejs/biome@2.6.12 ci .               # checks format and lint
+uvx --from actionlint-py==1.7.12.25 actionlint     # checks the workflows
 ```
 
 Optionally, install [Lefthook](https://lefthook.dev/) and run `lefthook install` to check commits and code on commit and push.
+
+## Releases
+
+The [release steps](docs/develop.md#release) add the new version to [CHANGELOG.md](CHANGELOG.md) from the `feat` and `fix` commits. The pushed tag then creates the GitHub release.
