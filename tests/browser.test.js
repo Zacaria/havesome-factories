@@ -52,6 +52,22 @@ for (const width of [1280,390]) {
  }));
 }
 
+for(const factory of ALL) test(factory+' numeric card ids stay visible and move between rooms',async()=>withPage({},async p=>{
+ await p.evaluate(factory=>{
+  const card={id:1,room:'work'};
+  window.show({factory,state:{slots:1,cards:[card]},onCard:c=>window.calls.push(c===card && c.id===1)});
+ },factory);
+ await waitScene(p); if(staged(factory)) await waitForge(p);
+ const button=p.locator('button.is-work');
+ assert.ok(await button.isVisible());
+ await button.click();
+ assert.deepEqual(await p.evaluate(()=>window.calls),[true]);
+ await show(p,{factory,state:{slots:1,cards:[{id:1,room:'blocked'}]},onCard:()=>{}});
+ if(staged(factory)) await p.locator('.forge-stage[data-walking="1"]').waitFor();
+ else await p.locator('button.is-blocked.moving').waitFor();
+ assert.ok(await p.locator('button.is-blocked').isVisible());
+}));
+
 test('queue delivery travels and an answer returns to work',async()=>withPage({},async p=>{
  await p.evaluate(state=>{window.state=state;window.show({state,onCard:()=>{}})},fixture()); await p.locator('.house-plan').waitFor(); await p.waitForFunction(()=>document.querySelector('.house').clientWidth>0); await p.waitForTimeout(100);
  await p.evaluate(()=>{const s=window.state; s.cards=s.cards.filter(c=>c.id!=='w0').map(c=>c.id==='m0'?{...c,room:'work'}:c); s.done=['w0'];window.show({...window.props,state:{...s}})});

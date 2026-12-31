@@ -21,6 +21,13 @@ test('house plans retain their layout across sizes and crowds', () => {
     const way=l.toHall(l.spot('work',0)); assert.equal(way[way.length-1][l.vertical?'x':'y'],l.mid);
   }
 });
+test('numeric and string ids stay distinct through a delivery', () => {
+  const cards=[0,'0','#0'].map(id=>({id}));
+  const before={ready:[],scheduled:[],work:cards,mine:[],blocked:[]};
+  const after={...before,work:cards.slice(1),done:[{id:0}]};
+  const moves=houseMoves(before,after);
+  assert.deepEqual(moves.map(m=>[m.item.id,m.to]),[[0,'delivered']]);
+});
 test('moves follow stable ids including delivered and removed cards', () => {
   const card=id=>({id}), house=o=>Object.assign({ready:[],scheduled:[],work:[],mine:[],blocked:[],done:[]},o);
   const before=house({ready:[card('r')],work:[card('w'),card('k'),card('x')],mine:[card('m')],blocked:[card('b')],scheduled:[card('s')]});

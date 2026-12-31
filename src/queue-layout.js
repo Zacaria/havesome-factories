@@ -64,7 +64,8 @@ function houseLayout({width, max, counts = {}, big = false, tall = 0}) {
   const outside = {before:[along(-40)],after:[along(length + 40)]};
   return {width:W,height,vertical,mid,hall,label,rooms,desks,size,cell:{w:dx,h:dy},places,spot,toHall,outside,entrance:vertical ? office.y : office.x,exit:exitAt};
 }
-const houseKey = item => item.id;
+// DOM data keys are strings. Prefix numbers and escape a leading # so 1, '1' and '#1' stay distinct.
+const houseKey = ({id}) => typeof id === 'number' || id[0] === '#' ? '#' + id : id;
 // What changed between two readings: who moved, who arrived, who left (delivered or not).
 function houseMoves(prev, next) {
   const index = house => { const m = new Map(); HOUSE_KINDS.forEach(kind => void house[kind].forEach(item => void m.set(houseKey(item),{kind,item}))); return m; };
