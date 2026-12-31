@@ -199,7 +199,12 @@ const shot = document.querySelector('.window iframe'); shot.addEventListener('lo
 new IntersectionObserver(([e]) => document.body.classList.toggle('riding',e.isIntersecting || e.boundingClientRect.top < 0),{rootMargin:'0px 0px -50% 0px'}).observe(document.querySelector('.base'));
 
 // The sign: each letter's bulbs change shape in turn.
-let i = 0; document.querySelectorAll('h1 span').forEach(line => { line.innerHTML = [...line.textContent].map(c => c === ' ' ? '&nbsp;' : `<i class="led" style="--i:${i++};font-style:normal">${c}</i>`).join(''); });
+let i = 0; document.querySelectorAll('h1 span').forEach(line => {
+  line.replaceChildren(...[...line.textContent].map(c => {
+    if (c === ' ') return '\u00a0';
+    const bulb = document.createElement('i'); bulb.className = 'led'; bulb.style.cssText = `--i:${i++};font-style:normal`; bulb.textContent = c; return bulb;
+  }));
+});
 
 const SKY = ['#050b1a','#08142b','#0d2342','#15395a','#28586f','#8a6a4a','#e39a3c','#ffc862'].map(rgb), CITY = [rgb('#0b1930'),rgb('#060e1e')], WINDOW = rgb('#ffcf73'), GLOW = rgb('#ffb52e'), STAR = rgb('#cfe2ff');
 let glow = 0, box = null, morning = 0, quiet = null, base = null;

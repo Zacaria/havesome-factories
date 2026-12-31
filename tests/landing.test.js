@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { launch, runtime } from './page.js';
 import { serve } from '../demo/serve.mjs';
+import { uncomment } from '../demo/landing/page.mjs';
 
 test('the landing page: every demonstration answers, what is copied works, old demo links still open', async () => {
   const server = await serve(0), url = 'http://127.0.0.1:' + server.address().port + '/', browser = await launch(), errors = [], bundle = await runtime(false), text = await readFile(new URL('../content/landing.md',import.meta.url),'utf8');
@@ -38,7 +39,7 @@ test('the landing page: every demonstration answers, what is copied works, old d
       assert.equal(await line.innerText(),'<Factory factory="workshop" state={state} capabilities={{ delivered: false }} />');
 
       // Each copy button gives its block of the text, to the letter.
-      const blocks = [...text.replace(/<!--[\s\S]*?-->/g,'').matchAll(/\((?:run|save)\)\n\n```\w+\n([\s\S]*?)```/g)].map(m => m[1]); assert.equal(await p.locator('.copy').count(),blocks.length); assert.ok(blocks.length >= 4);
+      const blocks = [...uncomment(text).matchAll(/\((?:run|save)\)\n\n```\w+\n([\s\S]*?)```/g)].map(m => m[1]); assert.equal(await p.locator('.copy').count(),blocks.length); assert.ok(blocks.length >= 4);
       await go('install'); await p.locator('#install summary').click();
       for (const [i,block] of blocks.entries()) { await p.locator('.copy').nth(i).click(); await p.locator('.copy').nth(i).filter({hasText:'Copied'}).waitFor(); assert.equal(await p.evaluate(() => navigator.clipboard.readText()),block); }
       const shown = p.frameLocator('.window iframe'); await shown.locator('.forge-bot.is-work[aria-label*="Write the welcome email"]').waitFor(); assert.equal(await shown.locator('.forge-bot').count(),3);
