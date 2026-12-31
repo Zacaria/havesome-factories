@@ -665,11 +665,16 @@ new IntersectionObserver(
 // The sign: each letter's bulbs change shape in turn.
 let i = 0;
 document.querySelectorAll('h1 span').forEach((line) => {
-  line.innerHTML = [...line.textContent]
-    .map((c) =>
-      c === ' ' ? '&nbsp;' : `<i class="led" style="--i:${i++};font-style:normal">${c}</i>`,
-    )
-    .join('');
+  line.replaceChildren(
+    ...[...line.textContent].map((c) => {
+      if (c === ' ') return '\u00a0';
+      const bulb = document.createElement('i');
+      bulb.className = 'led';
+      bulb.style.cssText = `--i:${i++};font-style:normal`;
+      bulb.textContent = c;
+      return bulb;
+    }),
+  );
 });
 
 const SKY = [

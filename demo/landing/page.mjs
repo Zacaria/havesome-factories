@@ -62,8 +62,18 @@ export function render(text) {
     .join('\n');
 }
 
+// Repeats until nothing changes, so that removing a comment never leaves the start of another one.
+export function uncomment(text) {
+  let before;
+  do {
+    before = text;
+    text = text.replace(/<!--[\s\S]*?-->\n?/g, '');
+  } while (text !== before);
+  return text;
+}
+
 export async function parts() {
-  const text = (await read('../../content/landing.md')).replace(/<!--[\s\S]*?-->\n?/g, '');
+  const text = uncomment(await read('../../content/landing.md'));
   return Object.fromEntries(
     text
       .split(/^## /m)

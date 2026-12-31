@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { launch, runtime } from './page.js';
 import { serve } from '../demo/serve.mjs';
+import { uncomment } from '../demo/landing/page.mjs';
 
 test('the landing page: every demonstration answers, what is copied works, old demo links still open', async () => {
   const server = await serve(0),
@@ -102,9 +103,7 @@ test('the landing page: every demonstration answers, what is copied works, old d
 
       // Each copy button gives its block of the text, to the letter.
       const blocks = [
-        ...text
-          .replace(/<!--[\s\S]*?-->/g, '')
-          .matchAll(/\((?:run|save)\)\n\n```\w+\n([\s\S]*?)```/g),
+        ...uncomment(text).matchAll(/\((?:run|save)\)\n\n```\w+\n([\s\S]*?)```/g),
       ].map((m) => m[1]);
       assert.equal(await p.locator('.copy').count(), blocks.length);
       assert.ok(blocks.length >= 4);
