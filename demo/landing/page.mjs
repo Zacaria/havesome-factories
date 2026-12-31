@@ -23,8 +23,15 @@ export function render(text) {
   }).join('\n');
 }
 
+// Repeats until nothing changes, so that removing a comment never leaves the start of another one.
+export function uncomment(text) {
+  let before;
+  do { before = text; text = text.replace(/<!--[\s\S]*?-->\n?/g,''); } while (text !== before);
+  return text;
+}
+
 export async function parts() {
-  const text = (await read('../../content/landing.md')).replace(/<!--[\s\S]*?-->\n?/g,'');
+  const text = uncomment(await read('../../content/landing.md'));
   return Object.fromEntries(text.split(/^## /m).slice(1).map(s => { const at = s.indexOf('\n'); return [s.slice(0,at),s.slice(at).trim()]; }));
 }
 // What each scene does with each capability, from the API's own table.
