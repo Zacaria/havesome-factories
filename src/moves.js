@@ -1,6 +1,6 @@
 // How characters move in the scenes built from HTML: the Queue and the Workshop.
 import { h, useEffect, useRef, useState } from './kit.js';
-import { HOUSE_KINDS, houseKey, houseMoves } from './queue-layout.js';
+import { HOUSE_KINDS, houseMoves } from './queue-layout.js';
 
 const HOUSE_MS = 2600;
 // The width of the scene and, enlarged, the height the window leaves it.
@@ -30,8 +30,7 @@ export function useMoves({ root, house, placed, layout, width }) {
     last.current = { house, placed, layout, width };
     // First drawing, resize or hidden page: everyone is simply in place.
     if (
-      !before ||
-      !before.width ||
+      !before?.width ||
       before.width !== width ||
       before.layout.height !== layout.height ||
       document.hidden ||
@@ -129,7 +128,7 @@ export function HouseLeaver({ gone, layout, exitAt, art, done }) {
       'span',
       {
         ref,
-        className: 'house-bot house-leaver moving' + (delivered ? ' delivered' : ''),
+        className: `house-bot house-leaver moving${delivered ? ' delivered' : ''}`,
         style: {
           left: 0,
           top: 0,
@@ -149,8 +148,8 @@ export function HouseLeaver({ gone, layout, exitAt, art, done }) {
           h('i', {
             key: i,
             style: {
-              '--x': Math.round(Math.cos(i * 2.4) * (12 + i * 1.6)) + 'px',
-              '--y': Math.round(Math.sin(i * 2.4) * (12 + i * 1.6)) + 'px',
+              '--x': `${Math.round(Math.cos(i * 2.4) * (12 + i * 1.6))}px`,
+              '--y': `${Math.round(Math.sin(i * 2.4) * (12 + i * 1.6))}px`,
               background: ['var(--amber)', 'var(--green)', 'var(--blue)', 'var(--purple)'][i % 4],
             },
           }),

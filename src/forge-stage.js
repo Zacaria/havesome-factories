@@ -293,8 +293,8 @@ export function forgeStage(canvas, root, theme) {
                   a.x - a.dir * (layout.vertical ? 19 : 15),
                 )
               : a.x - a.dir * 15,
-        left = (x * layout.z).toFixed(1) + 'px',
-        top = ((a.y + (plate ? (a.under ? 7 : 5) : 3)) * layout.z).toFixed(1) + 'px';
+        left = `${(x * layout.z).toFixed(1)}px`,
+        top = `${((a.y + (plate ? (a.under ? 7 : 5) : 3)) * layout.z).toFixed(1)}px`;
       if (el.style.left !== left) el.style.left = left;
       if (el.style.top !== top) el.style.top = top;
       // A name on the move would pass over the others.

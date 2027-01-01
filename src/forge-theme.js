@@ -477,7 +477,7 @@ const decor = {
   exit({ R, dither, prop, e, H }) {
     prop(4, e.x + e.w / 2, 86, 0.15);
     R(e.x + 10, 87, e.w - 20, 5, zones.exit, 0.8);
-    dither(e.x + 6, 92, e.w - 12, 30, zones.exit, 0.5, (u, v) => 0.5 * (1 - v));
+    dither(e.x + 6, 92, e.w - 12, 30, zones.exit, 0.5, (_u, v) => 0.5 * (1 - v));
     prop(5, e.x + e.w / 2 - 4, H - 6, 0.2);
   },
   // Each one along the edge of the roof: its picture, how far from the right, how low, and the width it takes to show it.

@@ -13,7 +13,7 @@ const SHOWN = ['ready', 'mine', 'blocked', 'scheduled'];
 
 function Plan({ layout, work, seats, max, closing, wait, stuck }) {
   const { width: W, height: H, rooms, belt, desks, scale: s, wide, screen } = layout,
-    id = 'shop' + W,
+    id = `shop${W}`,
     out = [];
   const box = (r, cls) =>
       out.push(
@@ -59,7 +59,7 @@ function Plan({ layout, work, seats, max, closing, wait, stuck }) {
     out.push(
       h(
         'g',
-        { key: 'box' + i + j, shapeRendering: 'crispEdges' },
+        { key: `box${i}${j}`, shapeRendering: 'crispEdges' },
         px(x - 1, y - 1, 18, 15, 'black'),
         px(x, y, 16, 13, '#c08a45'),
         px(x, y, 16, 2, '#e5b774'),
@@ -88,10 +88,10 @@ function Plan({ layout, work, seats, max, closing, wait, stuck }) {
       h(
         'g',
         {
-          key: 'd' + i,
+          key: `d${i}`,
           className:
             'plan-desk' +
-            (item ? ' on act-' + act : '') +
+            (item ? ` on act-${act}` : '') +
             (level === 3 ? ' hot' : '') +
             (shut ? ' off' : item && closing.has(houseKey(item)) ? ' over' : ''),
           'data-screens': item ? pile.length : 0,
@@ -140,7 +140,7 @@ function Plan({ layout, work, seats, max, closing, wait, stuck }) {
       null,
       h(
         'pattern',
-        { id: id + 'g', width: 16, height: 16, patternUnits: 'userSpaceOnUse' },
+        { id: `${id}g`, width: 16, height: 16, patternUnits: 'userSpaceOnUse' },
         dots(
           [
             [1, 1],
@@ -152,7 +152,7 @@ function Plan({ layout, work, seats, max, closing, wait, stuck }) {
       ),
       h(
         'pattern',
-        { id: id + 'f', width: 24, height: 24, patternUnits: 'userSpaceOnUse' },
+        { id: `${id}f`, width: 24, height: 24, patternUnits: 'userSpaceOnUse' },
         h('path', { d: 'M0 .5H24M.5 0V24', className: 'floor-line' }),
       ),
     ),
@@ -169,11 +169,10 @@ function Bot({ item, kind, at, size, tall, big, card, delay, closes }) {
     tag,
     {
       ...props,
-      className:
-        'house-bot shop-bot is-' + kind + (act ? ' act-' + act : '') + (item.stale ? ' stale' : ''),
+      className: `house-bot shop-bot is-${kind}${act ? ` act-${act}` : ''}${item.stale ? ' stale' : ''}`,
       'data-key': houseKey(item),
       'data-robot': heroOf(item),
-      style: { left: at.x, top: at.y, width: size, height: tall, '--delay': -delay + 's' },
+      style: { left: at.x, top: at.y, width: size, height: tall, '--delay': `${-delay}s` },
     },
     drawing(item, item.thinking),
     kind === 'mine'
@@ -214,8 +213,8 @@ export function Workshop({ house, desks, delivered, t, card, big, onMore }) {
     h(
       'span',
       {
-        key: 'l' + kind,
-        className: 'house-label label-' + kind,
+        key: `l${kind}`,
+        className: `house-label label-${kind}`,
         style: { left: r.x + 6, top: r.y + (big ? 6 : 1), maxWidth: r.w - 8 },
       },
       ...text,
@@ -230,9 +229,9 @@ export function Workshop({ house, desks, delivered, t, card, big, onMore }) {
     return h(
       'span',
       {
-        key: 'n' + i,
+        key: `n${i}`,
         'aria-hidden': true,
-        className: 'shop-name' + (item ? '' : ' free'),
+        className: `shop-name${item ? '' : ' free'}`,
         style: { left: d.mid, top: d.name, maxWidth: layout.cell },
       },
       item ? h('span', null, text) : text,
@@ -246,19 +245,19 @@ export function Workshop({ house, desks, delivered, t, card, big, onMore }) {
     return h(
       onMore ? 'button' : 'span',
       {
-        key: 'm' + kind,
+        key: `m${kind}`,
         ...moreProps(t, extra, onMore),
         className: 'house-more',
         style: { left: at.x, top: at.y, width: 44, height: 44 },
       },
-      '+' + extra,
+      `+${extra}`,
     );
   });
   return h(
     'div',
     {
       ref: root,
-      className: 'house shop' + (big ? ' big' : '') + (layout.vertical ? ' tight' : ''),
+      className: `house shop${big ? ' big' : ''}${layout.vertical ? ' tight' : ''}`,
       style: { height: layout.height },
     },
     width > 0 && [
@@ -277,7 +276,7 @@ export function Workshop({ house, desks, delivered, t, card, big, onMore }) {
         'scheduled',
         r.scheduled,
         t('scheduled', { count: counts.scheduled }),
-        house.more > 0 && h('b', { title: t('later', { count: house.more }) }, ' +' + house.more),
+        house.more > 0 && h('b', { title: t('later', { count: house.more }) }, ` +${house.more}`),
       ),
       room('office', r.office, workLabel(t, counts.work, desks)),
       room('mine', r.mine, t('mine', { count: counts.mine })),
@@ -301,7 +300,7 @@ export function Workshop({ house, desks, delivered, t, card, big, onMore }) {
       ),
       ...leaving.map((g) =>
         h(HouseLeaver, {
-          key: 'gone' + g.key,
+          key: `gone${g.key}`,
           gone: g,
           layout,
           exitAt: exit,

@@ -47,7 +47,7 @@ export function render(text) {
             block = block.replace(/ ?\((run|save)\)$/, '');
             if (!block) return '';
           }
-          if (block.startsWith('<details>')) return block.replace(/\n/g, '') + '<div class="fold">';
+          if (block.startsWith('<details>')) return `${block.replace(/\n/g, '')}<div class="fold">`;
           if (block === '</details>') return '</div></details>';
           const lines = block.split('\n');
           if (lines[0][0] === '|')
@@ -113,7 +113,7 @@ export async function page() {
   const [h1, lead, what, actions, terms] = md.Hero.split(/\n{2,}/).map((s) => s.replace(/^# /, ''));
   const nav = field('Navigation')
     .split(' · ')
-    .map((name) => `<a href="${name === 'GitHub' ? repo : '#' + name.toLowerCase()}">${name}</a>`)
+    .map((name) => `<a href="${name === 'GitHub' ? repo : `#${name.toLowerCase()}`}">${name}</a>`)
     .join('');
   const storey = (name, body) => {
     const [head, ...rest] = md[name].split(/\n{2,}/),

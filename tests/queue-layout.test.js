@@ -21,7 +21,7 @@ test('house plans retain their layout across sizes and crowds', () => {
               (o) =>
                 void assert(
                   Math.abs(o.x - d.x) >= l.size || Math.abs(o.y - d.y) >= l.size - 1,
-                  'overlap ' + at,
+                  `overlap ${at}`,
                 ),
             );
         });

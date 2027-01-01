@@ -1,3 +1,4 @@
+/* biome-ignore-all lint/style/noDescendingSpecificity: false positives, each flagged pair targets different elements or sets the same value */
 /* Overpass has a middle dot with no room around it: another font draws that one. */
 @font-face {
   font-family: Dot;
@@ -464,6 +465,7 @@ h2 {
 }
 .hsf .forge,
 .hsf .house {
+  /* biome-ignore lint/complexity/noImportantStyles: beats the margin of the stylesheet the scenes inject (src/style.js) */
   margin: 0 !important;
 }
 .hsf .forge-stage {

@@ -15,7 +15,7 @@ test('forge matches queue height across widths and slot counts', () => {
 test('work seats persist and sixteen cards fit at desktop and phone widths', () => {
   for (const width of [390, 1280]) {
     const house = empty();
-    house.work = Array.from({ length: 16 }, (_, i) => ({ id: 'worker' + i }));
+    house.work = Array.from({ length: 16 }, (_, i) => ({ id: `worker${i}` }));
     const desks = { drawn: 16, open: 16 };
     const first = forgeLayout(house, desks, { width });
     assert.equal(first.placed.size, 16);
@@ -34,7 +34,7 @@ test('a card moves out of the extra closed stations when the work count falls', 
 });
 const crew = (work, side) => ({
   ...empty(),
-  work: Array.from({ length: work }, (_, i) => ({ id: 'w' + work + i })),
+  work: Array.from({ length: work }, (_, i) => ({ id: `w${work}${i}` })),
   ...Object.fromEntries(
     ['ready', 'scheduled', 'mine', 'blocked'].map((kind) => [
       kind,

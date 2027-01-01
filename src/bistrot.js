@@ -172,7 +172,7 @@ const decor = {
   exit({ R, dither, prop, e, H }) {
     R(e.x + 12, 40, e.w - 22, 44, '#14181e');
     R(e.x + 14, 42, e.w - 26, 42, '#4a2024');
-    dither(e.x + 14, 42, e.w - 26, 42, '#ffb45a', 0.75, (u, v) => 0.9 - v);
+    dither(e.x + 14, 42, e.w - 26, 42, '#ffb45a', 0.75, (_u, v) => 0.9 - v);
     R(e.x + 11, 38, e.w - 20, 3, '#c98a50');
     R(e.x + 10, 85, e.w - 18, 5, zones.exit, 0.8);
     prop(6, e.x + e.w / 2, H - 8, 0.05);

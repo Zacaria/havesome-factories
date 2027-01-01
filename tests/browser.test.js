@@ -100,7 +100,7 @@ for (const width of [1280, 390]) {
         ['blocked', 1],
         ['scheduled', width === 390 ? 4 : 6],
       ])
-        assert.equal(await p.locator('.house-bot.is-' + kind).count(), count, kind);
+        assert.equal(await p.locator(`.house-bot.is-${kind}`).count(), count, kind);
       assert.match(await p.locator('.label-scheduled').innerText(), /6/);
       assert.equal(await p.locator('.plan-desk').count(), 14);
       assert.match(await p.locator('.label-office').innerText(), /7\/12/);
@@ -135,7 +135,7 @@ for (const width of [1280, 390]) {
           ['mine', 2],
           ['blocked', 1],
         ])
-          assert.equal(await p.locator('.forge-bot.is-' + kind).count(), count);
+          assert.equal(await p.locator(`.forge-bot.is-${kind}`).count(), count);
         assert.match(await p.locator('.label-work').innerText(), /7\/12/);
         assert.match(await p.locator('.label-scheduled').innerText(), /6\s*\+3/);
         assert.match(await p.locator('.label-mine.calls').innerText(), /2/);
@@ -188,7 +188,7 @@ for (const width of [1280, 390]) {
     test(`${factory} crowded and enlarged ${width}`, async () =>
       withPage({ width }, async (p) => {
         const cards = Array.from({ length: 16 }, (_, i) => ({
-          id: 'crowd' + i,
+          id: `crowd${i}`,
           room: 'work',
           model: ['haiku', 'sonnet', 'opus', 'gpt', 'unknown'][i % 5],
           turns: [0, 20, 50, 100, 100][i % 5],
@@ -212,7 +212,7 @@ for (const width of [1280, 390]) {
           ['blocked', 8],
         ])
           for (let i = 0; i < n; i++)
-            many.push({ id: room + i, room, title: room + i, project: 'p' + (i % 4) });
+            many.push({ id: room + i, room, title: room + i, project: `p${i % 4}` });
         await show(p, {
           factory,
           state: { slots: 64, cards: many, projects: fixture().projects },
@@ -228,8 +228,8 @@ for (const width of [1280, 390]) {
           ['blocked', 8],
         ])
           assert.equal(
-            (await p.locator('.forge-bot.is-' + kind).count()) +
-              Number(await p.locator('.more-' + kind).allInnerTexts()),
+            (await p.locator(`.forge-bot.is-${kind}`).count()) +
+              Number(await p.locator(`.more-${kind}`).allInnerTexts()),
             n,
             kind,
           );
@@ -249,7 +249,7 @@ for (const width of [1280, 390]) {
 }
 
 for (const factory of ALL)
-  test(factory + ' numeric card ids stay visible and move between rooms', async () =>
+  test(`${factory} numeric card ids stay visible and move between rooms`, async () =>
     withPage({}, async (p) => {
       await p.evaluate((factory) => {
         const card = { id: 1, room: 'work' };
@@ -273,8 +273,7 @@ for (const factory of ALL)
       if (staged(factory)) await p.locator('.forge-stage[data-walking="1"]').waitFor();
       else await p.locator('button.is-blocked.moving').waitFor();
       assert.ok(await p.locator('button.is-blocked').isVisible());
-    }),
-  );
+    }));
 
 test('queue delivery travels and an answer returns to work', async () =>
   withPage({}, async (p) => {
@@ -398,7 +397,7 @@ for (const factory of STAGES)
         for (const id of Object.keys(after))
           for (let i = 1; i < track.length; i++)
             if (track[i][id] && track[i - 1][id])
-              assert.ok(dist(track[i][id], track[i - 1][id]) < 45, 'teleport ' + id);
+              assert.ok(dist(track[i][id], track[i - 1][id]) < 45, `teleport ${id}`);
         assert.equal(after.w0, undefined);
         assert.deepEqual(after.w1, before.w1);
         assert.ok((await p.locator('.forge-bot.is-work').count()) === 7);
@@ -406,32 +405,29 @@ for (const factory of STAGES)
       }));
 
 for (const factory of STAGES)
-  test(
-    factory + ' zone titles keep their count with twelve cards, on a narrow desktop too',
-    async () =>
-      withPage({ width: 700 }, async (p) => {
-        const cards = ['mine', 'blocked', 'ready', 'scheduled'].flatMap((room) =>
-          Array.from({ length: 12 }, (_, i) => ({ id: room + i, room })),
-        );
-        await show(p, { factory, state: { slots: 12, cards }, onCard: () => {} });
-        await waitForge(p);
-        assert.ok(
-          await p
-            .locator('.label-exit')
-            .innerText()
-            .then((x) => x.includes('→')),
-          'side by side',
-        );
-        assert.deepEqual(
-          await p
-            .locator('.forge-label>span')
-            .evaluateAll((all) =>
-              all.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent),
-            ),
-          [],
-        );
-      }),
-  );
+  test(`${factory} zone titles keep their count with twelve cards, on a narrow desktop too`, async () =>
+    withPage({ width: 700 }, async (p) => {
+      const cards = ['mine', 'blocked', 'ready', 'scheduled'].flatMap((room) =>
+        Array.from({ length: 12 }, (_, i) => ({ id: room + i, room })),
+      );
+      await show(p, { factory, state: { slots: 12, cards }, onCard: () => {} });
+      await waitForge(p);
+      assert.ok(
+        await p
+          .locator('.label-exit')
+          .innerText()
+          .then((x) => x.includes('→')),
+        'side by side',
+      );
+      assert.deepEqual(
+        await p
+          .locator('.forge-label>span')
+          .evaluateAll((all) =>
+            all.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent),
+          ),
+        [],
+      );
+    }));
 for (const factory of STAGES)
   for (const width of [1280, 390])
     test(`${factory} walls ${width}: a name leaves with its hero and comes back when its hero stops`, async () =>
@@ -457,7 +453,7 @@ for (const factory of STAGES)
         assert.ok(await apart(p.locator('button.forge-logo')));
       }));
 for (const factory of STAGES)
-  test(factory + ' zone titles keep their count on a phone, in French too', async () =>
+  test(`${factory} zone titles keep their count on a phone, in French too`, async () =>
     withPage({ width: 390 }, async (p) => {
       await p.locator('#root').evaluate((e) => {
         e.style.width = '336px';
@@ -482,10 +478,9 @@ for (const factory of STAGES)
           ),
         [],
       );
-    }),
-  );
+    }));
 for (const factory of STAGES)
-  test(factory + ' closed stations and closing workers', async () =>
+  test(`${factory} closed stations and closing workers`, async () =>
     withPage({}, async (p) => {
       const s = fixture();
       s.slots = 5;
@@ -497,15 +492,14 @@ for (const factory of STAGES)
         await p.locator('.forge-bot.closes[aria-label*="closes after this card"]').count(),
         2,
       );
-    }),
-  );
+    }));
 
 for (const [factory, images] of [
   ['forge', 8],
   ['trattoria', 9],
   ['bistrot', 9],
 ])
-  test('sprite failure reports once and retry restores ' + factory, async () =>
+  test(`sprite failure reports once and retry restores ${factory}`, async () =>
     withPage({ failImages: true }, async (p) => {
       await p.evaluate(
         ([factory, state]) =>
@@ -533,8 +527,7 @@ for (const [factory, images] of [
       await p.waitForFunction((n) => window.loaded === n, images);
       assert.equal(await p.locator('[role=alert]').count(), 0);
       assert.deepEqual(await p.evaluate(() => window.errors), [true]);
-    }),
-  );
+    }));
 
 for (const width of [1280, 390])
   for (const factory of ALL)
@@ -584,7 +577,7 @@ for (const width of [1280, 390])
       }));
 
 for (const factory of ALL)
-  test(factory + ' exposes a status without a title or action', async () =>
+  test(`${factory} exposes a status without a title or action`, async () =>
     withPage({}, async (p) => {
       const status = 'blocked since 14:05';
       await show(p, {
@@ -602,8 +595,7 @@ for (const factory of ALL)
       assert.equal(await card.count(), 1);
       assert.equal(await card.getAttribute('title'), status);
       assert.equal(await p.locator('[data-key="empty"]').getAttribute('aria-hidden'), 'true');
-    }),
-  );
+    }));
 
 for (const factory of ALL) {
   const cards = [
@@ -928,7 +920,7 @@ test('a bubble stays when its hero walks away from a still mouse', async () =>
       id,
       room: 'mine',
       title: id,
-      about: { name: 'Example ' + id },
+      about: { name: `Example ${id}` },
     }));
     await show(p, { factory: 'forge', state: { cards }, onCard: () => {} });
     await waitForge(p);
@@ -1022,20 +1014,20 @@ const crew = (n) => ({
     ...Object.fromEntries(
       Object.entries(LOGOS).map(([k, logo]) => [
         k,
-        { name: 'Project ' + k, logo, colour: '#4c8dff' },
+        { name: `Project ${k}`, logo, colour: '#4c8dff' },
       ]),
     ),
     none: { name: 'Corner Shop', colour: '#e8565c' },
   },
   cards: [
     ...TURNS.slice(0, n).map((turns, i) => ({
-      id: 'w' + i,
+      id: `w${i}`,
       room: 'work',
       model: MODELS[i % 5],
       project: ['round', 'wide', 'tall', 'white', 'none'][(i + ((i / 5) | 0)) % 5],
       turns,
       activity: 'run',
-      title: 'Work ' + i,
+      title: `Work ${i}`,
     })),
     ...['ready', 'scheduled', 'mine', 'blocked'].flatMap((room, k) =>
       Array.from({ length: 2 }, (_, i) => ({
@@ -1053,7 +1045,7 @@ for (const width of [1280, 390])
       withPage({ width }, async (p) => {
         await p.locator('#root').evaluate(
           (e, w) => {
-            e.style.width = w + 'px';
+            e.style.width = `${w}px`;
           },
           width === 390 ? 336 : 882,
         );
@@ -1107,7 +1099,7 @@ test('workshop: one silhouette per model, and screens that pile up with the turn
     const at = async (cards) => {
       await show(p, {
         factory: 'workshop',
-        state: { cards: cards.map((c, i) => ({ id: 'c' + i, room: 'work', ...c })) },
+        state: { cards: cards.map((c, i) => ({ id: `c${i}`, room: 'work', ...c })) },
         onCard: () => {},
       });
       await p.locator('.shop').waitFor();
@@ -1243,7 +1235,7 @@ test('workshop: any logo stays whole on the same square, on a ground where it sh
         all.map((e) => {
           const r = e.querySelector('rect').getBoundingClientRect(),
             i = e.querySelector('image');
-          return [r.width, r.height, i && i.getAttribute('preserveAspectRatio')].join();
+          return [r.width, r.height, i?.getAttribute('preserveAspectRatio')].join();
         }),
       ),
       [...keys.map((k) => (k === 'none' ? '30,30,' : '30,30,xMidYMid meet'))],
@@ -1296,7 +1288,7 @@ const haloCards = [
   { thinking: 3 },
   { thinking: 3, turns: 100 },
   { turns: 100 },
-].map((c, i) => ({ id: 't' + i, room: 'work', title: 'Card ' + i, model: 'sonnet', ...c }));
+].map((c, i) => ({ id: `t${i}`, room: 'work', title: `Card ${i}`, model: 'sonnet', ...c }));
 const haloNames = (p) =>
   p
     .locator('.is-work')
@@ -1306,7 +1298,7 @@ const haloNames = (p) =>
         .map((e) => e.getAttribute('aria-label')),
     );
 const spoken = (light, normal, intense) =>
-  ['', light, normal, intense, intense, ''].map((x, i) => `Card ${i} · at work` + (x && ' · ' + x));
+  ['', light, normal, intense, intense, ''].map((x, i) => `Card ${i} · at work${x && ` · ${x}`}`);
 for (const factory of ['forge', 'workshop'])
   for (const width of [1280, 390])
     test(`${factory} halo ${width}: stronger at each level, said aloud, only at work`, async () =>
@@ -1353,7 +1345,7 @@ for (const factory of ['forge', 'workshop'])
                   for (let i = 0; i < d.length; i += 4)
                     if (Math.hypot(d[i] - 201, d[i + 1] - 178, d[i + 2] - 255) < 40) n++;
                   return n;
-                }, 't' + i)
+                }, `t${i}`)
               : await e
                   .locator('.w-halo g path')
                   .evaluateAll((all) =>
@@ -1363,9 +1355,9 @@ for (const factory of ['forge', 'workshop'])
         }
         assert.ok(
           seen[1] > seen[0] + 10 && seen[2] > seen[1] * 1.2 && seen[3] > seen[2] * 1.2,
-          'levels ' + seen,
+          `levels ${seen}`,
         );
-        assert.ok(seen[4] > seen[2] * 0.8 && seen[5] < seen[1] / 2, 'with the turns ' + seen);
+        assert.ok(seen[4] > seen[2] * 0.8 && seen[5] < seen[1] / 2, `with the turns ${seen}`);
         await show(p, {
           factory,
           state,
@@ -1419,9 +1411,9 @@ for (const factory of ['trattoria', 'bistrot'])
           state: {
             slots: 4,
             cards: cards.map((c, i) => ({
-              id: 'k' + i,
+              id: `k${i}`,
               room: 'work',
-              title: 'Card ' + i,
+              title: `Card ${i}`,
               model: 'sonnet',
               activity: 'idle',
               ...c,

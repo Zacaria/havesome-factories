@@ -145,7 +145,7 @@ export function screenArt(activity) {
         px(3, 2 + i * 3, w, 1.5, i % 2 ? soft : ink, {
           key: i,
           className: 's-line',
-          style: { animationDelay: i * 0.35 + 's' },
+          style: { animationDelay: `${i * 0.35}s` },
         }),
       );
   if (activity === 'write') return bars([14, 18, 10, 16]);
@@ -192,7 +192,7 @@ export function screenArt(activity) {
         px(x, y, 4, 3, soft, {
           key: i,
           className: 's-blink',
-          style: { animationDelay: i * 0.3 + 's' },
+          style: { animationDelay: `${i * 0.3}s` },
         }),
       ),
     );
@@ -204,7 +204,7 @@ export function screenArt(activity) {
         px(x, 7, 2.5, 2.5, ink, {
           key: x,
           className: 's-blink',
-          style: { animationDelay: i * 0.3 + 's' },
+          style: { animationDelay: `${i * 0.3}s` },
         }),
       ),
     );
@@ -226,11 +226,10 @@ function HousePlan({ layout, work, seats, max, closing, wait }) {
       entrance,
       exit,
     } = layout,
-    id = 'house' + W + (size | 0),
+    id = `house${W}${size | 0}`,
     out = [];
   const o = rooms.office,
     m = rooms.mine,
-    b = rooms.blocked,
     k = { fill: 'none', className: 'plan-wall' };
   const box = (x, y, w, ht, cls) =>
       out.push(h('rect', { key: out.length, x, y, width: w, height: ht, className: cls })),
@@ -301,10 +300,10 @@ function HousePlan({ layout, work, seats, max, closing, wait }) {
       h(
         'g',
         {
-          key: 'd' + i,
+          key: `d${i}`,
           className:
             'plan-desk' +
-            (item ? ' on act-' + act : '') +
+            (item ? ` on act-${act}` : '') +
             (shut ? ' off' : item && closing.has(houseKey(item)) ? ' over' : ''),
           shapeRendering: 'crispEdges',
         },
@@ -407,7 +406,7 @@ function HousePlan({ layout, work, seats, max, closing, wait }) {
     out.push(
       h(
         'g',
-        { key: 'p' + x + y, transform: `translate(${x} ${y})`, shapeRendering: 'crispEdges' },
+        { key: `p${x}${y}`, transform: `translate(${x} ${y})`, shapeRendering: 'crispEdges' },
         px(-5, -7, 10, 8, 'color-mix(in srgb,var(--ok) 70%,black)'),
         px(-3, -9, 6, 2, 'var(--ok)'),
         px(-7, -5, 2, 4, 'var(--ok)'),
@@ -438,7 +437,7 @@ function HousePlan({ layout, work, seats, max, closing, wait }) {
       null,
       h(
         'pattern',
-        { id: id + 'g', width: 16, height: 16, patternUnits: 'userSpaceOnUse' },
+        { id: `${id}g`, width: 16, height: 16, patternUnits: 'userSpaceOnUse' },
         dots(
           [
             [0, 0],
@@ -453,12 +452,12 @@ function HousePlan({ layout, work, seats, max, closing, wait }) {
       ),
       h(
         'pattern',
-        { id: id + 'f', width: 24, height: 24, patternUnits: 'userSpaceOnUse' },
+        { id: `${id}f`, width: 24, height: 24, patternUnits: 'userSpaceOnUse' },
         h('path', { d: 'M0 .5H24M.5 0V24', className: 'floor-line' }),
       ),
       h(
         'pattern',
-        { id: id + 'h', width: 8, height: 8, patternUnits: 'userSpaceOnUse' },
+        { id: `${id}h`, width: 8, height: 8, patternUnits: 'userSpaceOnUse' },
         dots(
           [
             [0, 0],
@@ -479,9 +478,9 @@ function HouseBot({ item, kind, at, size, big, card, t, delay, closes }) {
     tag,
     {
       ...props,
-      className: 'house-bot is-' + kind + (act ? ' act-' + act : '') + (item.stale ? ' stale' : ''),
+      className: `house-bot is-${kind}${act ? ` act-${act}` : ''}${item.stale ? ' stale' : ''}`,
       'data-key': houseKey(item),
-      style: { left: at.x, top: at.y, width: size, height: size, '--delay': -delay + 's' },
+      style: { left: at.x, top: at.y, width: size, height: size, '--delay': `${-delay}s` },
     },
     h('span', { className: 'bot-art' }, botArt(item, size >= 24)),
     kind === 'mine'
@@ -553,8 +552,8 @@ export function Queue({ house, desks, t, card, big, onMore }) {
       h(
         'span',
         {
-          key: 'l' + kind,
-          className: 'house-label label-' + kind,
+          key: `l${kind}`,
+          className: `house-label label-${kind}`,
           style: { left: r.x + 7, top: r.y + (big ? 8 : 5), maxWidth: r.w - 9 },
         },
         label,
@@ -568,12 +567,12 @@ export function Queue({ house, desks, t, card, big, onMore }) {
     return h(
       onMore ? 'button' : 'span',
       {
-        key: 'm' + kind,
+        key: `m${kind}`,
         ...moreProps(t, extra, onMore),
         className: 'house-more',
         style: { left: at.x, top: at.y, width: p.size, height: p.size },
       },
-      '+' + extra,
+      `+${extra}`,
     );
   });
   const r = layout.rooms,
@@ -584,7 +583,7 @@ export function Queue({ house, desks, t, card, big, onMore }) {
     'div',
     {
       ref: root,
-      className: 'house' + (big ? ' big' : '') + (layout.vertical ? ' tight' : ''),
+      className: `house${big ? ' big' : ''}${layout.vertical ? ' tight' : ''}`,
       style: { height: layout.height },
     },
     width > 0 && [
@@ -594,7 +593,7 @@ export function Queue({ house, desks, t, card, big, onMore }) {
         'scheduled',
         r.scheduled,
         t('scheduled', { count: house.scheduled.length }),
-        house.more > 0 && h('b', { title: t('later', { count: house.more }) }, ' +' + house.more),
+        house.more > 0 && h('b', { title: t('later', { count: house.more }) }, ` +${house.more}`),
       ),
       room('office', r.office, workLabel(t, house.work.length, desks)),
       room('mine', r.mine, t('mine', { count: house.mine.length })),
@@ -610,7 +609,7 @@ export function Queue({ house, desks, t, card, big, onMore }) {
         },
         t('exit'),
       ),
-      ...Array.from(placed, ([key, p], i) =>
+      ...Array.from(placed, ([key, p]) =>
         h(HouseBot, {
           key,
           item: p.item,
@@ -626,7 +625,7 @@ export function Queue({ house, desks, t, card, big, onMore }) {
       ),
       ...leaving.map((g) =>
         h(HouseLeaver, {
-          key: 'gone' + g.key,
+          key: `gone${g.key}`,
           gone: g,
           layout,
           exitAt,

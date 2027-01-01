@@ -104,7 +104,7 @@ export function workshopLayout({ width, max, counts = {}, big = false, tall = 0 
     y: Math.round(foot) - (BOT.foot - BOT.h / 2) * scale,
     foot: Math.round(foot),
   });
-  const { scale, rows, cols, rowH } = grid,
+  const { scale, rows, cols } = grid,
     cell = (rooms.office.w - 8) / cols,
     pitch = bands[0].h / rows,
     wide = Math.min(cell / scale - 1, 46);

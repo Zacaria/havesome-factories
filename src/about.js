@@ -68,7 +68,7 @@ export function useBubble({ house, t, onCard }) {
     const key = (e) => {
       if (e.key !== 'Escape') return;
       e.stopPropagation();
-      if (node.current && node.current.contains(e.composedPath()[0])) open.el.focus();
+      if (node.current?.contains(e.composedPath()[0])) open.el.focus();
       hide();
     };
     // Opened by the mouse, it closes 200 ms after the mouse left the card and the bubble. A character that walks away
@@ -114,8 +114,7 @@ export function useBubble({ house, t, onCard }) {
       'button',
       {
         type: 'button',
-        'aria-label':
-          label + ' · ' + (about.private ? t('private') : about.name || about.links[0].label),
+        'aria-label': `${label} · ${about.private ? t('private') : about.name || about.links[0].label}`,
         'aria-expanded': !!shown(),
         onPointerDown: (e) => {
           pointer.current = e.pointerType;
@@ -132,7 +131,7 @@ export function useBubble({ house, t, onCard }) {
         },
         onKeyDown: (e) => {
           pointer.current = '';
-          const first = node.current && node.current.querySelector('a');
+          const first = node.current?.querySelector('a');
           if (e.key === 'Tab' && !e.shiftKey && shown() && first && !done.current) {
             e.preventDefault();
             first.focus();
@@ -143,7 +142,7 @@ export function useBubble({ house, t, onCard }) {
           const touch = pointer.current === 'touch';
           if (touch ? shown() : press) {
             hide();
-            return press && press();
+            return press ? press() : press;
           }
           show(item, kind, e.currentTarget);
         },
@@ -155,11 +154,10 @@ export function useBubble({ house, t, onCard }) {
   const place = (el) => {
     node.current = el;
     if (!el) return;
-    el.style.left =
-      Math.max(
-        4,
-        Math.min(root.current.clientWidth - el.offsetWidth - 4, open.x - el.offsetWidth / 2),
-      ) + 'px';
+    el.style.left = `${Math.max(
+      4,
+      Math.min(root.current.clientWidth - el.offsetWidth - 4, open.x - el.offsetWidth / 2),
+    )}px`;
     el.style.top =
       (open.top - el.offsetHeight - 6 >= 0 ? open.top - el.offsetHeight - 6 : open.bottom + 6) +
       'px';
