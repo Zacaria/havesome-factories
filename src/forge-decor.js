@@ -158,7 +158,7 @@ export function forgeDecor(
       Math.min(H - y, (34 + rnd(i + 5) * 50) | 0),
       theme.lights[i % 3],
       theme.glow,
-      (u, v) => 0.55 * Math.sin(v * Math.PI),
+      (_u, v) => 0.55 * Math.sin(v * Math.PI),
     );
   }
   // What stands at the back, then its edge.

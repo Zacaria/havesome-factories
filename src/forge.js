@@ -58,7 +58,7 @@ export function Forge(props) {
   projects.forEach((p) => {
     if (p.colour) colours.set(p.key, p.colour);
   });
-  const seatOf = (item) => (layout.placed.get(houseKey(item)) || {}).seat,
+  const seatOf = (item) => layout.placed.get(houseKey(item))?.seat,
     closing = closingCards(house.work, seatOf, desks.open),
     taken = new Set(house.work.map(seatOf));
   const shut = layout.seats.filter(
@@ -164,8 +164,7 @@ export function Forge(props) {
           'span',
           {
             key: kind,
-            className:
-              'forge-label label-' + kind + (kind === 'mine' && house.mine.length ? ' calls' : ''),
+            className: `forge-label label-${kind}${kind === 'mine' && house.mine.length ? ' calls' : ''}`,
             style: {
               ...at(
                 rooms[kind].x + (layout.vertical ? 3 : 5),
@@ -183,7 +182,7 @@ export function Forge(props) {
           h('span', null, total(kind)),
           kind === 'scheduled' &&
             house.more > 0 &&
-            h('b', { title: t('later', { count: house.more }) }, '+' + house.more),
+            h('b', { title: t('later', { count: house.more }) }, `+${house.more}`),
         ),
       ),
       h(
@@ -197,14 +196,14 @@ export function Forge(props) {
         h('b', { 'aria-hidden': true }, down ? '↓' : '→'),
       ),
       ...shut.map(({ x, y }, i) =>
-        h('i', { key: 'off' + i, className: 'forge-off', 'aria-hidden': true, style: at(x, y) }),
+        h('i', { key: `off${i}`, className: 'forge-off', 'aria-hidden': true, style: at(x, y) }),
       ),
       ...placed.map(({ key, item, kind, w, h: tall }) => {
         const [tag, attrs] = card(item, kind, closing.has(key));
         return h(tag, {
           key,
           ...attrs,
-          className: 'forge-bot is-' + kind + (closing.has(key) ? ' closes' : ''),
+          className: `forge-bot is-${kind}${closing.has(key) ? ' closes' : ''}`,
           'data-key': key,
           'data-hero': heroOf(item),
           'data-level': levelOf(item),
@@ -251,12 +250,12 @@ export function Forge(props) {
         h(
           onMore ? 'button' : 'span',
           {
-            key: 'more' + chip.kind,
+            key: `more${chip.kind}`,
             ...moreProps(t, chip.items.length, onMore),
-            className: 'forge-more more-' + chip.kind,
+            className: `forge-more more-${chip.kind}`,
             style: at(chip.x, chip.y),
           },
-          '+' + chip.items.length,
+          `+${chip.items.length}`,
         ),
       ),
       selected &&
@@ -264,7 +263,7 @@ export function Forge(props) {
           'div',
           {
             key: 'status',
-            className: 'forge-status' + (down ? ' down' : ''),
+            className: `forge-status${down ? ' down' : ''}`,
             role: 'status',
             style: down ? undefined : { right: (layout.width - rooms.mine.x) * z + 2 },
           },

@@ -84,7 +84,7 @@ test('built source is readable, independent, and embeds exactly the sprites of t
   );
   assert.equal(sprites.length, 26);
   const art = await Promise.all(
-    names.map((n) => readFile(new URL('../src/art/' + n, import.meta.url))),
+    names.map((n) => readFile(new URL(`../src/art/${n}`, import.meta.url))),
   );
   assert.deepEqual(
     sprites.map((b) => b.toString('base64')).sort(),

@@ -192,7 +192,7 @@ function houseLayout({ width, max, counts = {}, big = false, tall = 0 }) {
   };
 }
 // DOM data keys are strings. Prefix numbers and escape a leading # so 1, '1' and '#1' stay distinct.
-const houseKey = ({ id }) => (typeof id === 'number' || id[0] === '#' ? '#' + id : id);
+const houseKey = ({ id }) => (typeof id === 'number' || id[0] === '#' ? `#${id}` : id);
 // What changed between two readings: who moved, who arrived, who left (delivered or not).
 function houseMoves(prev, next) {
   const index = (house) => {

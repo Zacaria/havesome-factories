@@ -129,7 +129,7 @@ function haloOf([cx, cy], level) {
     { className: 'w-halo', 'data-level': level },
     h('path', { d: disc, className: 'w-glow' }),
     ...groups.map((d, i) =>
-      h('g', { key: i, style: { animationDelay: i * 1.5 - 6 + 's' } }, h('path', { d })),
+      h('g', { key: i, style: { animationDelay: `${i * 1.5 - 6}s` } }, h('path', { d })),
     ),
   );
 }

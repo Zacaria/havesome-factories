@@ -38,7 +38,7 @@ const LABELS = {
 export const labeller =
   (labels) =>
   (key, params = {}) =>
-    String((labels && labels[key]) ?? LABELS[key]).replace(
+    String((labels ? labels[key] : labels) ?? LABELS[key]).replace(
       /\{(\w+)\}/g,
       (match, name) => params[name] ?? match,
     );
@@ -51,7 +51,7 @@ export const workLabel = (t, count, desks) =>
 export const itemLabel = (t, item, kind, closes) =>
   [
     [item.title, item.project].filter(Boolean).join(' — '),
-    item.status || t('status' + kind[0].toUpperCase() + kind.slice(1)),
+    item.status || t(`status${kind[0].toUpperCase()}${kind.slice(1)}`),
     item.thinking && t(['thinkingLight', 'thinkingNormal', 'thinkingIntense'][item.thinking - 1]),
     closes && t('closes'),
   ]

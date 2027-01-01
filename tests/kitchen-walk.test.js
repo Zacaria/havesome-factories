@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { forgeLayout, forgeWalk } from '../src/forge-layout.js';
-const cards = (room, n) => Array.from({ length: n }, (_, i) => ({ id: room + n + '-' + i }));
+const cards = (room, n) => Array.from({ length: n }, (_, i) => ({ id: `${room + n}-${i}` }));
 // The foot of the table beside a cook: nobody may step there.
 const onTable = (p, { x, y, dir, scale }) =>
   Math.abs(p.x - (x + dir * 13 * scale)) < 14 * scale && p.y > y - 8 && p.y < y + 3;
@@ -49,9 +49,9 @@ for (const width of [336, 390, 700, 882, 960, 1264])
                 tables.some((s) => !skip.includes(s) && onTable(p, s)) ||
                 l.walls.some((w) => crosses(p, w))
               )
-                wrong.push(label + ' ' + JSON.stringify(p));
+                wrong.push(`${label} ${JSON.stringify(p)}`);
               if (k === 10 && l.lanes[at] && !tables.some((s) => onTable(p, s)))
-                where.set(at + Math.round(p.x) + ' ' + Math.round(p.y), { ...p, room: at });
+                where.set(`${at + Math.round(p.x)} ${Math.round(p.y)}`, { ...p, room: at });
             }
             if (path[i].room) at = path[i].room;
           }
@@ -61,18 +61,18 @@ for (const width of [336, 390, 700, 882, 960, 1264])
           chips = l.chips.map((c) => ({ x: c.x, y: c.y + 18, kind: c.kind }));
         for (const a of all) {
           for (const b of all)
-            if (a !== b) go(seat(a), a.kind, seat(b), b.kind, [a, b], a.key + ' to ' + b.key);
-          go(seat(a), a.kind, l.out, 'exit', [a], a.key + ' out');
-          go(outside, 'outside', seat(a), a.kind, [a], 'in to ' + a.key);
-          for (const c of chips) go(seat(a), a.kind, c, c.kind, [a], a.key + ' to +N ' + c.kind);
+            if (a !== b) go(seat(a), a.kind, seat(b), b.kind, [a, b], `${a.key} to ${b.key}`);
+          go(seat(a), a.kind, l.out, 'exit', [a], `${a.key} out`);
+          go(outside, 'outside', seat(a), a.kind, [a], `in to ${a.key}`);
+          for (const c of chips) go(seat(a), a.kind, c, c.kind, [a], `${a.key} to +N ${c.kind}`);
         }
         // A new state may send somebody elsewhere in the middle of a walk.
         for (const from of [...where.values()].filter(
           (_, i) => i % Math.ceil(where.size / 90) === 0,
         )) {
           go(from, from.room, l.out, 'exit', [], 'turned back to the exit');
-          for (const b of all) go(from, from.room, seat(b), b.kind, [b], 'turned back to ' + b.key);
+          for (const b of all) go(from, from.room, seat(b), b.kind, [b], `turned back to ${b.key}`);
         }
         assert.ok(steps > 1000);
-        assert.deepEqual(wrong.slice(0, 5), [], wrong.length + ' wrong steps of ' + steps);
+        assert.deepEqual(wrong.slice(0, 5), [], `${wrong.length} wrong steps of ${steps}`);
       });

@@ -17,7 +17,7 @@ export const loadArt = ({ id, images }) => {
             new Promise((done, fail) => {
               const image = new Image();
               image.onload = () => done([name, image]);
-              image.onerror = () => fail(new Error('The « ' + name + ' » image could not load'));
+              image.onerror = () => fail(new Error(`The « ${name} » image could not load`));
               image.src = url;
             }),
         ),

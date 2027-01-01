@@ -54,7 +54,7 @@ Object.values(cards).forEach(
 // A big team: sixteen cards at work, one delivered and replaced at each step.
 const ring = Array.from({ length: 24 }, (_, i) => ({
   ...Object.values(cards)[i % 14],
-  id: 'team' + i,
+  id: `team${i}`,
   model: models[i % 5],
   turns: turns[(i * 3 + 2) % 14] + i,
   project: Object.keys(projects)[(i * 2 + ((i / 5) | 0)) % 5],
@@ -64,7 +64,7 @@ const aside = [
   ['mine', 8],
   ['blocked', 5],
   ['blocked', 12],
-].map(([room, i]) => ({ ...ring[i], id: 'aside' + i, room }));
+].map(([room, i]) => ({ ...ring[i], id: `aside${i}`, room }));
 const crowdAt = (step) => [
   ...ring.map((_, i) => ({
     ...ring[(step + i) % 24],
@@ -230,7 +230,7 @@ function App() {
         h('h1', null, 'Havesome Factories'),
         h('p', { className: 'intro' }, 'A little window into a team at work.'),
       ),
-      h('span', { className: 'version' }, 'v' + HavesomeFactories.version),
+      h('span', { className: 'version' }, `v${HavesomeFactories.version}`),
     ),
     h(
       'div',
@@ -359,7 +359,7 @@ function App() {
         ),
         h(
           'section',
-          { className: 'scene', 'aria-label': selected.name + ' factory scene' },
+          { className: 'scene', 'aria-label': `${selected.name} factory scene` },
           h(Factory, {
             factory: settings.factory,
             state: makeState(index, settings),
@@ -369,7 +369,7 @@ function App() {
             ...(settings.min
               ? {}
               : {
-                  onCard: (card) => setLast('Last pressed: ' + card.title + ' (' + card.id + ').'),
+                  onCard: (card) => setLast(`Last pressed: ${card.title} (${card.id}).`),
                 }),
           }),
         ),

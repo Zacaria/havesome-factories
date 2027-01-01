@@ -104,35 +104,35 @@ export const fixture = () => ({
   later: 3,
   projects: Object.fromEntries(
     Array.from({ length: 4 }, (_, i) => [
-      'p' + i,
-      { name: 'Project ' + i, colour: ['#e8565c', '#38aadd', '#44bb66', '#eeaa44'][i] },
+      `p${i}`,
+      { name: `Project ${i}`, colour: ['#e8565c', '#38aadd', '#44bb66', '#eeaa44'][i] },
     ]),
   ),
   cards: [
     ...Array.from({ length: 7 }, (_, i) => ({
-      id: 'w' + i,
+      id: `w${i}`,
       room: 'work',
-      title: 'Work ' + i,
-      project: 'p' + (i % 4),
+      title: `Work ${i}`,
+      project: `p${i % 4}`,
       activity: 'write',
     })),
     ...Array.from({ length: 2 }, (_, i) => ({
-      id: 'r' + i,
+      id: `r${i}`,
       room: 'ready',
-      title: 'Ready ' + i,
-      project: 'p' + (i % 4),
+      title: `Ready ${i}`,
+      project: `p${i % 4}`,
     })),
     ...Array.from({ length: 2 }, (_, i) => ({
-      id: 'm' + i,
+      id: `m${i}`,
       room: 'mine',
-      title: 'Mine ' + i,
-      project: 'p' + (i % 4),
+      title: `Mine ${i}`,
+      project: `p${i % 4}`,
     })),
     { id: 'b0', room: 'blocked', title: 'Blocked', project: 'p0' },
     ...Array.from({ length: 6 }, (_, i) => ({
-      id: 's' + i,
+      id: `s${i}`,
       room: 'scheduled',
-      title: 'Scheduled ' + i,
+      title: `Scheduled ${i}`,
     })),
   ],
 });

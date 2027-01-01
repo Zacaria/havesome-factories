@@ -213,10 +213,10 @@ export const kitchen =
         busy = new Set(
           actors
             .filter((a) => a.kind === 'work' && !a.vanish && !a.path.length)
-            .map((a) => a.home.x + ' ' + a.home.y),
+            .map((a) => `${a.home.x} ${a.home.y}`),
         );
       return layout.seats
-        .filter(({ x, y }) => !busy.has(x + ' ' + y))
+        .filter(({ x, y }) => !busy.has(`${x} ${y}`))
         .map(({ x, y, dir, scale: s }) => ({
           x,
           y: y + 3,

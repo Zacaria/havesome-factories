@@ -54,7 +54,7 @@ function Scene({ className = '', ...props }) {
     once = useRef(false);
   once.current ||= near;
   return (
-    <div ref={ref} className={'scene ' + className}>
+    <div ref={ref} className={`scene ${className}`}>
       {once.current ? <Factory {...props} /> : <div className="wait" />}
     </div>
   );
@@ -186,7 +186,7 @@ function Tower() {
         {TOWER.map((id, i) => (
           <section
             key={id}
-            className={'floor' + (calls === i ? ' calls' : '')}
+            className={`floor${calls === i ? ' calls' : ''}`}
             ref={(el) => {
               floors.current[i] = el;
             }}
@@ -448,7 +448,7 @@ function Bench() {
               {shown.map((c, i) => (
                 <span
                   key={c.id}
-                  className={'line' + (hot === c.id ? ' hot' : '')}
+                  className={`line${hot === c.id ? ' hot' : ''}`}
                   onPointerEnter={() => setHot(c.id)}
                 >
                   {'    { id: '}
@@ -462,10 +462,10 @@ function Bench() {
                         {value(c, i, k)}
                       </React.Fragment>
                     ))}
-                  {' }' + (i ? '' : ',')}
+                  {` }${i ? '' : ','}`}
                 </span>
               ))}
-              <span className="line">{'  ]' + (on.includes('project') ? ',' : '')}</span>
+              <span className="line">{`  ]${on.includes('project') ? ',' : ''}`}</span>
               {on.includes('project') && (
                 <>
                   <span className="line">{'  projects: {'}</span>
@@ -475,7 +475,7 @@ function Bench() {
                       <span className="str">'{projects[p].name}'</span>, colour:{' '}
                       <span className="str">'{projects[p].colour}'</span>
                       {projects[p].logo && ', logo'}
-                      {' }' + (i < used.length - 1 ? ',' : '')}
+                      {` }${i < used.length - 1 ? ',' : ''}`}
                     </span>
                   ))}
                   <span className="line">{'  }'}</span>
@@ -541,7 +541,7 @@ function Board() {
   // The line under the switches is the one to copy.
   useEffect(() => {
     document.querySelector('#off code').textContent =
-      `<Factory factory="${id}" state={state}${hidden.length ? ` capabilities={{ ${hidden.map((c) => c + ': false').join(', ')} }}` : ''} />`;
+      `<Factory factory="${id}" state={state}${hidden.length ? ` capabilities={{ ${hidden.map((c) => `${c}: false`).join(', ')} }}` : ''} />`;
   });
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: The wrapper observes bubbled interaction from its interactive children.
@@ -592,7 +592,7 @@ function Split() {
     time = useRef(0);
   useStory(box, () => setT(t.mine.length > 1 ? answer(t) : ask(t)), 4600);
   // Straight to the style: the scenes need no new drawing when the line moves.
-  const setCut = (value) => box.current.style.setProperty('--cut', value + '%');
+  const setCut = (value) => box.current.style.setProperty('--cut', `${value}%`);
   useStory(
     box,
     () => {
@@ -638,7 +638,7 @@ document.querySelectorAll('.copy').forEach(
   (button) =>
     void button.addEventListener('click', async () => {
       await navigator.clipboard.writeText(
-        button.parentElement.querySelector('code').textContent + '\n',
+        `${button.parentElement.querySelector('code').textContent}\n`,
       );
       button.textContent = 'Copied';
       button.classList.add('done');
@@ -652,7 +652,7 @@ const shot = document.querySelector('.window iframe');
 shot.addEventListener('load', () => {
   shot.parentElement.classList.add('ready');
   new ResizeObserver(([e]) => {
-    if (e.contentRect.height > 100) shot.style.height = Math.ceil(e.contentRect.height) + 16 + 'px';
+    if (e.contentRect.height > 100) shot.style.height = `${Math.ceil(e.contentRect.height) + 16}px`;
   }).observe(shot.contentDocument.body);
 });
 // Below the tower, the reader takes the other lift.
@@ -696,7 +696,7 @@ let glow = 0,
   morning = 0,
   quiet = null,
   base = null;
-const paint = (x, y, t, w, h, tops) => {
+const paint = (x, y, t, _w, h, tops) => {
   if (y > base.top / 4 && y < base.bottom / 4 - 1 && x > base.left / 4 && x < base.right / 4 - 1)
     return; // behind the building
   const b = bayer(x, y);
@@ -724,7 +724,7 @@ const paint = (x, y, t, w, h, tops) => {
   const v = y / h,
     dawn = 0.5 - 0.5 * Math.cos(t / 9),
     level =
-      Math.pow(v, 1.7) * (4.7 + dawn * 1.1 + morning * 2.6) +
+      v ** 1.7 * (4.7 + dawn * 1.1 + morning * 2.6) +
       Math.max(0, v - 0.8) * 11 +
       (noise(x / 46 + t * 0.05, y / 9) - 0.5) * 2 * v;
   if (
@@ -736,9 +736,9 @@ const paint = (x, y, t, w, h, tops) => {
     return STAR;
   return SKY[Math.max(0, Math.min(7, Math.floor(level + b)))];
 };
-paint.frame = (t, w, h) => {
+paint.frame = (_t, w, h) => {
   // The night goes by with the page: the sun comes up at the bottom.
-  morning = Math.pow(scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight), 3);
+  morning = (scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) ** 3;
   base = document.querySelector('.base').getBoundingClientRect();
   quiet = document.querySelector('.pitch').getBoundingClientRect(); // no star behind the text
   glow += ((lit ? 1 : 0) - glow) * 0.12;

@@ -7,7 +7,7 @@ import { uncomment } from '../demo/landing/page.mjs';
 
 test('the landing page: every demonstration answers, what is copied works, old demo links still open', async () => {
   const server = await serve(0),
-    url = 'http://127.0.0.1:' + server.address().port + '/',
+    url = `http://127.0.0.1:${server.address().port}/`,
     browser = await launch(),
     errors = [],
     bundle = await runtime(false),
@@ -35,13 +35,13 @@ test('the landing page: every demonstration answers, what is copied works, old d
               })
             : route.abort(),
       );
-      await context.route(url + 'runtime.js', (route) =>
+      await context.route(`${url}runtime.js`, (route) =>
         route.fulfill({ contentType: 'text/javascript', body: bundle }),
       );
       await p.goto(url);
       await p.locator('#tower .forge-bot').first().waitFor();
       const go = (id) =>
-        p.locator('#' + id).evaluate((el) => {
+        p.locator(`#${id}`).evaluate((el) => {
           document.documentElement.style.scrollBehavior = 'auto';
           el.scrollIntoView();
         });
@@ -127,14 +127,14 @@ test('the landing page: every demonstration answers, what is copied works, old d
       );
       assert.ok(
         await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
-        'overflow ' + width,
+        `overflow ${width}`,
       );
       for (const href of await p
         .locator('a[href^="#"]')
         .evaluateAll((all) => all.map((a) => a.getAttribute('href'))))
         assert.equal(await p.locator(href).count(), 1, href);
 
-      await p.goto(url + '?factory=forge&team=big');
+      await p.goto(`${url}?factory=forge&team=big`);
       await p.waitForURL('**/playground/?factory=forge&team=big');
       await p.locator('.forge-bot.is-work').first().waitFor();
       assert.equal(await p.locator('.forge-bot.is-work').count(), 16);
